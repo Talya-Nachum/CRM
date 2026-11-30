@@ -92,40 +92,72 @@
     $('daysLeft').textContent = left;
   }
 
+  // משמרת פתוחה: של היום, או של אתמול אם נמשכה אחרי חצות
+  function openShiftKey(now) {
+    var t = iso(now), e = data.entries[t];
+    if (e && e.in && !e.out) return t;
+    var y = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+    var ey = data.entries[y];
+    if (ey && ey.in && !ey.out) return y;
+    return null;
+  }
+  // מתי בדיוק התחילה המשמרת (במילישניות)
+  function shiftStartMs(key, e) {
+    if (e.start) return e.start;
+    var p = e.in.split(':'), d = fromIso(key);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate(), +p[0], +p[1]).getTime();
+  }
+
   function renderDial(now) {
     var todayKey = iso(now);
-    var key = editing || todayKey;
-    var isToday = key === todayKey;
+    var openKey = openShiftKey(now);
+    var key = editing || openKey || todayKey;
+    var isLive = !editing && openKey === key;           // השעון רץ עכשיו
+    var isToday = !editing;
     var e = data.entries[key] || {};
     var inV = $('inTime').value, outV = $('outTime').value;
 
     var a = toMin(inV);
-    var b = outV ? toMin(outV) : (isToday && a != null ? now.getHours() * 60 + now.getMinutes() : null);
-    var mins = span(a, b);
+    var mins, secs = 0;
+    if (isLive) {
+      var ms = Math.max(0, now.getTime() - shiftStartMs(key, e));
+      mins = Math.floor(ms / 60000);
+      secs = Math.floor(ms / 1000) % 60;
+    } else {
+      mins = span(a, outV ? toMin(outV) : null);
+    }
     var C = 2 * Math.PI * 100;
     var arc = $('arc');
-    arc.setAttribute('stroke-dasharray', (mins / 1440 * C).toFixed(1) + ' ' + C.toFixed(1));
+    arc.setAttribute('stroke-dasharray', (Math.min(mins, 1440) / 1440 * C).toFixed(1) + ' ' + C.toFixed(1));
     arc.setAttribute('stroke-dashoffset', a != null ? (-(a / 1440) * C).toFixed(1) : '0');
     arc.style.visibility = mins > 0 ? 'visible' : 'hidden';
 
-    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
     var ang = nowMin / 1440 * 2 * Math.PI;
     var dot = $('nowDot');
     dot.setAttribute('cx', (130 + 100 * Math.sin(ang)).toFixed(1));
     dot.setAttribute('cy', (130 - 100 * Math.cos(ang)).toFixed(1));
     dot.style.visibility = isToday ? 'visible' : 'hidden';
 
-    $('shiftHours').textContent = hm(mins);
-    $('shiftMoney').textContent = money(mins / 60 * data.settings.rate);
-    $('shiftCaption').textContent = isToday ? 'שעות היום' : 'שעות ביום הזה';
+    var hoursEl = $('shiftHours');
+    hoursEl.textContent = hm(mins);
+    if (isLive) {
+      var sec = document.createElement('small');
+      sec.textContent = ':' + pad(secs);
+      hoursEl.appendChild(sec);
+    }
+    $('dialCard').classList.toggle('live', isLive);
+    $('shiftMoney').textContent = money((mins + secs / 60) / 60 * data.settings.rate);
+    $('shiftCaption').textContent = isLive ? 'השעון רץ · מ־' + e.in : (isToday ? 'שעות היום' : 'שעות ביום הזה');
 
-    // הכפתור הגדול – רק להיום
+    // הכפתור הגדול – רק כשלא עורכים יום אחר
     var btn = $('bigBtn');
     btn.hidden = !isToday;
     btn.classList.remove('working', 'done');
-    if (e.in && e.out) { btn.classList.add('done'); $('bigLabel').textContent = 'היום נשמר · נתראה מחר'; }
-    else if (e.in) { btn.classList.add('working'); $('bigLabel').textContent = 'סיימתי להיום'; }
-    else $('bigLabel').textContent = 'התחלתי לעבוד';
+    var todayE = data.entries[todayKey] || {};
+    if (isLive) { btn.classList.add('working'); $('bigLabel').textContent = 'עצירה וסיכום'; }
+    else if (todayE.in && todayE.out) { btn.classList.add('done'); $('bigLabel').textContent = 'היום נשמר · לסיכום'; }
+    else $('bigLabel').textContent = 'הפעלת השעון';
 
     $('deleteBtn').hidden = !data.entries[key];
     $('editBanner').hidden = isToday;
@@ -136,7 +168,7 @@
   }
 
   function fillInputs(now) {
-    var e = data.entries[editing || iso(now)] || {};
+    var e = data.entries[editing || openShiftKey(now) || iso(now)] || {};
     $('inTime').value = e.in || '';
     $('outTime').value = e.out || '';
   }
@@ -214,26 +246,58 @@
 
   // ---------- פעולות ----------
   function saveEntry(key, inV, outV) {
-    data.entries[key] = { in: inV, out: outV || '' };
+    var prev = data.entries[key] || {};
+    var next = { in: inV, out: outV || '' };
+    if (prev.start && prev.in === inV) next.start = prev.start;   // שומרים את שעת ההתחלה המדויקת
+    data.entries[key] = next;
     persist();
   }
 
   $('bigBtn').addEventListener('click', function () {
-    var now = new Date(), key = iso(now);
-    var e = data.entries[key];
-    if (e && e.in && e.out) return;
-    if (!e || !e.in) {
-      var t = $('inTime').value || nowTime();
-      saveEntry(key, t, '');
-      showMsg('נרשמה כניסה ב־' + t + '. עבודה נעימה!');
-    } else {
-      var out = $('outTime').value || nowTime();
-      saveEntry(key, e.in, out);
-      showMsg('נשמר! עבדת היום ' + hm(entryMinutes(data.entries[key])) + ' שעות');
+    var now = new Date(), todayKey = iso(now);
+    var openKey = openShiftKey(now);
+    if (openKey) {
+      // לחיצה שנייה: עוצרים ומסכמים
+      var e = data.entries[openKey];
+      saveEntry(openKey, e.in, nowTime());
+      showMsg('');
+      fillInputs(now);
+      renderAll();
+      showSummary(openKey);
+      return;
     }
+    var t = data.entries[todayKey];
+    if (t && t.in && t.out) { showSummary(todayKey); return; }
+    // לחיצה ראשונה: מדליקים את השעון
+    var typed = $('inTime').value;
+    var inV = typed || nowTime();
+    saveEntry(todayKey, inV, '');
+    if (!typed) data.entries[todayKey].start = now.getTime();
+    persist();
+    showMsg('השעון רץ! עבודה נעימה');
     fillInputs(now);
     renderAll();
   });
+
+  // חלון הסיכום
+  function showSummary(key) {
+    var e = data.entries[key], d = fromIso(key), rate = data.settings.rate;
+    var mins = entryMinutes(e);
+    var monthMin = 0, monthDays = 0, last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    for (var i = 1; i <= last; i++) {
+      var x = data.entries[iso(new Date(d.getFullYear(), d.getMonth(), i))];
+      if (x && x.in && x.out) { monthMin += entryMinutes(x); monthDays++; }
+    }
+    $('sumDate').textContent = fmtDay.format(d) + ', ' + fmtDate.format(d);
+    $('sumHours').textContent = hm(mins);
+    $('sumIn').textContent = e.in;
+    $('sumOut').textContent = e.out;
+    $('sumMoney').textContent = money(mins / 60 * rate);
+    $('sumMonth').textContent = money(monthMin / 60 * rate);
+    $('sumMonthHours').textContent = hm(monthMin) + ' שעות · ' + (monthDays === 1 ? 'יום אחד' : monthDays + ' ימים');
+    $('summary').showModal();
+  }
+  $('sumClose').addEventListener('click', function () { $('summary').close(); });
 
   $('saveBtn').addEventListener('click', function () {
     var now = new Date(), key = editing || iso(now);
@@ -376,6 +440,12 @@
       });
     }).catch(function () { /* ממשיכים עם שמירה מקומית */ });
   }
+
+  // השעון החי: מתעדכן כל שנייה כשהמשמרת פתוחה
+  setInterval(function () {
+    var now = new Date();
+    if (!editing && openShiftKey(now)) renderDial(now);
+  }, 1000);
 
   // עדכון חי כל 30 שניות (שעון, ברכה, ומעבר ליום חדש בחצות)
   setInterval(function () {

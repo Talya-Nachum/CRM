@@ -39,7 +39,7 @@
       </div>
     </header>
 
-    <section class="card dial-card">
+    <section class="card dial-card" id="dialCard">
       <div class="edit-banner" id="editBanner" hidden>
         <span id="editLabel"></span>
         <button type="button" class="link-btn" id="backToday">חזרה להיום</button>
@@ -64,7 +64,7 @@
       </div>
 
       <button type="button" class="big-btn" id="bigBtn">
-        <span class="dot" id="bigDot"></span><span id="bigLabel">התחלתי לעבוד</span>
+        <span class="dot" id="bigDot"></span><span id="bigLabel">הפעלת השעון</span>
       </button>
 
       <div class="times">
@@ -144,6 +144,26 @@
       <button type="submit" class="ghost-btn" value="cancel" formnovalidate>ביטול</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="summary" class="sheet">
+  <div class="sheet-body summary">
+    <span class="muted" id="sumDate"></span>
+    <h2 class="display block-title">סיכום המשמרת</h2>
+    <div class="sum-hero">
+      <span class="display sum-hours" id="sumHours"></span>
+      <span class="muted">שעות עבודה</span>
+    </div>
+    <div class="line"><span>כניסה</span><span class="leader"></span><span class="val" id="sumIn"></span></div>
+    <div class="line"><span>יציאה</span><span class="leader"></span><span class="val" id="sumOut"></span></div>
+    <div class="line"><span>הרווחת במשמרת</span><span class="leader"></span><span class="val strong" id="sumMoney"></span></div>
+    <div class="sum-month">
+      <span>סה״כ החודש</span>
+      <span class="display sum-month-num" id="sumMonth"></span>
+      <span class="muted small" id="sumMonthHours"></span>
+    </div>
+    <button type="button" class="outline-btn filled" id="sumClose">מעולה, תודה</button>
+  </div>
 </dialog>
 
 <script src="holidays.js"></script>

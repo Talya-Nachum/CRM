@@ -263,3 +263,26 @@ button { cursor: pointer; }
 @media (min-width: 760px) {
   .hello h1 { font-size: 76px; }
 }
+
+/* שעון חי */
+.dial-hours small { font-size: 34px; color: var(--muted); }
+.dial-card.live .dial-hours { color: var(--accent); }
+.dial-card.live #nowDot { animation: pulse 1.2s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+.big-btn.working .dot { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { .dial-card.live #nowDot, .big-btn.working .dot { animation: none; } }
+
+/* חלון הסיכום */
+.summary { gap: 12px; }
+.sum-hero {
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--lime); border: 2px solid var(--ink); border-radius: 20px; padding: 14px;
+}
+.sum-hours { font-size: 96px; line-height: 0.85; }
+.val.strong { color: var(--green); font-size: 17px; }
+.sum-month {
+  display: flex; flex-direction: column; gap: 2px;
+  border-top: 2px dashed var(--ink); padding-top: 10px;
+  font-weight: 700;
+}
+.sum-month-num { font-size: 56px; line-height: 0.9; color: var(--accent); }
