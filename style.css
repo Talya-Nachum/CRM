@@ -92,14 +92,14 @@ button { cursor: pointer; }
 }
 .edit-banner[hidden] { display: none; }
 
-.dial { position: relative; width: 260px; height: 260px; }
+.dial { position: relative; width: 300px; height: 300px; max-width: 100%; }
 .dial svg { display: block; }
-.dial-label { font-size: 12px; font-weight: 600; fill: var(--muted); }
+.dial-label { font-size: 16px; font-weight: 600; fill: var(--muted); }
 .dial-center {
   position: absolute; inset: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
-.dial-hours { font-size: 76px; line-height: 0.85; }
+.dial-hours { font-size: 70px; line-height: 0.85; white-space: nowrap; }
 .money-small { font-size: 16px; font-weight: 700; color: var(--green); margin-top: 2px; }
 
 .big-btn {
@@ -265,7 +265,7 @@ button { cursor: pointer; }
 }
 
 /* שעון חי */
-.dial-hours small { font-size: 34px; color: var(--muted); }
+.dial-hours small { font-size: 30px; color: var(--muted); }
 .dial-card.live .dial-hours { color: var(--accent); }
 .dial-card.live #nowDot { animation: pulse 1.2s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
 .big-btn.working .dot { animation: pulse 1.2s ease-in-out infinite; }
@@ -286,3 +286,48 @@ button { cursor: pointer; }
   font-weight: 700;
 }
 .sum-month-num { font-size: 56px; line-height: 0.9; color: var(--accent); }
+
+/* כמה משמרות ביום */
+.sessions-head { align-self: stretch; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.sessions-title { font-size: 15px; font-weight: 700; }
+.sessions { align-self: stretch; display: flex; flex-direction: column; gap: 10px; }
+.session {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+  gap: 8px; align-items: end;
+  padding: 10px; border-radius: 16px; background: #F7F5FF;
+}
+.session.open { background: #FFF1E8; outline: 2px solid var(--orange); }
+.session .num { grid-column: 1 / -1; font-size: 12px; font-weight: 700; color: var(--muted); }
+.session .field input { height: 44px; font-size: 17px; }
+.remove-btn {
+  width: 44px; height: 44px; border-radius: 12px;
+  border: 2px solid var(--line); background: var(--card); color: var(--red);
+  font-size: 20px; font-weight: 700; line-height: 1;
+}
+.gap-note { font-size: 12px; color: var(--muted); text-align: center; }
+.add-btn {
+  align-self: stretch; min-height: 44px; border-radius: 14px;
+  border: 2px dashed var(--line); background: transparent; color: var(--accent);
+  font-size: 15px; font-weight: 600;
+}
+.empty-sessions { font-size: 14px; color: var(--muted); text-align: center; padding: 6px; }
+.sum-sessions { display: flex; flex-direction: column; gap: 8px; }
+.sum-break { font-size: 13px; color: var(--muted); }
+.big-btn.again { background: var(--accent); }
+.link-btn[hidden], .add-btn[hidden] { display: none; }
+
+/* חלון "הפסקה או סיום" */
+.ask { gap: 12px; }
+.ask-text { margin: 0; font-size: 16px; font-weight: 600; }
+.ask-btn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  text-align: right; padding: 14px 16px; border-radius: 18px;
+  border: 2px solid var(--ink); color: var(--ink); min-height: 64px;
+}
+.ask-btn b { font-size: 18px; }
+.ask-btn span { font-size: 13px; font-weight: 500; }
+.ask-btn.break { background: var(--peach); }
+.ask-btn.end { background: var(--lime); box-shadow: 0 4px 0 var(--ink); }
+.ghost-btn.neutral { color: var(--muted); }
+.link-btn.center { align-self: center; }
