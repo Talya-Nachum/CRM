@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEEAFF">
+<title>יומן שעות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+
+  <!-- עמודה ראשונה: ברכה ורישום היום -->
+  <div class="col">
+    <header class="top">
+      <div class="hello">
+        <span class="muted" id="dateLine"></span>
+        <h1 class="display" id="greeting"></h1>
+        <span class="muted small" id="hebDate"></span>
+      </div>
+      <div class="stack-end">
+        <button class="icon-btn" id="settingsBtn" type="button" aria-label="הגדרות">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+        </button>
+        <div class="sticker lime">
+          <span class="display num" id="daysLeft">0</span>
+          <span class="tiny">ימים נשארו</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="card dial-card">
+      <div class="edit-banner" id="editBanner" hidden>
+        <span id="editLabel"></span>
+        <button type="button" class="link-btn" id="backToday">חזרה להיום</button>
+      </div>
+
+      <div class="dial">
+        <svg role="img" aria-label="שעון 24 שעות עם המשמרת" width="260" height="260" viewBox="0 0 260 260">
+          <circle cx="130" cy="130" r="122" fill="none" stroke="#16131F" stroke-width="6" stroke-dasharray="2 29.94"></circle>
+          <circle cx="130" cy="130" r="100" fill="none" stroke="#F1EEFB" stroke-width="26"></circle>
+          <circle id="arc" cx="130" cy="130" r="100" fill="none" stroke="var(--accent)" stroke-width="26" stroke-linecap="round" stroke-dasharray="0 628.3" transform="rotate(-90 130 130)"></circle>
+          <circle id="nowDot" cx="130" cy="30" r="9" fill="#FF5A1F" stroke="#FFFFFF" stroke-width="3"></circle>
+          <text x="130" y="62" text-anchor="middle" class="dial-label">00</text>
+          <text x="200" y="134" text-anchor="middle" class="dial-label">06</text>
+          <text x="130" y="207" text-anchor="middle" class="dial-label">12</text>
+          <text x="60" y="134" text-anchor="middle" class="dial-label">18</text>
+        </svg>
+        <div class="dial-center">
+          <span class="display dial-hours" id="shiftHours">0:00</span>
+          <span class="muted small" id="shiftCaption">שעות היום</span>
+          <span class="money-small" id="shiftMoney">₪0</span>
+        </div>
+      </div>
+
+      <button type="button" class="big-btn" id="bigBtn">
+        <span class="dot" id="bigDot"></span><span id="bigLabel">התחלתי לעבוד</span>
+      </button>
+
+      <div class="times">
+        <div class="field">
+          <label for="inTime">נכנסתי</label>
+          <input id="inTime" type="time">
+        </div>
+        <div class="field">
+          <label for="outTime">יצאתי</label>
+          <input id="outTime" type="time">
+        </div>
+      </div>
+      <div class="row-btns">
+        <button type="button" class="outline-btn" id="saveBtn">שמירת השעות</button>
+        <button type="button" class="ghost-btn" id="deleteBtn" hidden>מחיקת היום</button>
+      </div>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <!-- עמודה שנייה: התלוש של החודש -->
+  <div class="col">
+    <section class="card receipt">
+      <div class="perforation" aria-hidden="true"></div>
+      <div class="month-nav">
+        <button type="button" class="icon-btn small-btn" id="prevMonth" aria-label="החודש הקודם">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+        </button>
+        <h2 class="display receipt-title" id="receiptTitle"></h2>
+        <button type="button" class="icon-btn small-btn" id="nextMonth" aria-label="החודש הבא">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+        </button>
+      </div>
+      <div class="line"><span>ימים שעבדת</span><span class="leader"></span><span class="val" id="rDays"></span></div>
+      <div class="line"><span>שעות שנצברו</span><span class="leader"></span><span class="val" id="rHours"></span></div>
+      <div class="line"><span>תעריף לשעה</span><span class="leader"></span><span class="val" id="rRate"></span></div>
+      <div class="total">
+        <span>סה״כ</span>
+        <span class="display total-num" id="rTotal">₪0</span>
+      </div>
+      <button type="button" class="link-btn export" id="exportBtn">הורדת החודש לאקסל</button>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <h2 class="display block-title" id="workDaysTitle"></h2>
+        <span class="muted tiny">כל עיגול = יום עבודה (א׳–ה׳)</span>
+      </div>
+      <div class="dots" id="dots"></div>
+    </section>
+
+    <section class="block">
+      <h2 class="display block-title">חגים ומועדים</h2>
+      <div class="holidays" id="holidays"></div>
+    </section>
+
+    <section class="block">
+      <h2 class="display block-title">הימים שלי</h2>
+      <div class="days" id="days"></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="settings" class="sheet">
+  <form method="dialog" class="sheet-body" id="settingsForm">
+    <h2 class="display block-title">הגדרות</h2>
+    <div class="field">
+      <label for="setName">שם העובד/ת</label>
+      <input id="setName" type="text" autocomplete="name" required>
+    </div>
+    <div class="field">
+      <label for="setRate">תעריף לשעה (₪)</label>
+      <input id="setRate" type="number" min="0" step="0.5" inputmode="decimal" required>
+    </div>
+    <div class="row-btns">
+      <button type="submit" class="outline-btn filled" value="save">שמירה</button>
+      <button type="submit" class="ghost-btn" value="cancel" formnovalidate>ביטול</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="holidays.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
