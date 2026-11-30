@@ -109,7 +109,7 @@
     <section class="block">
       <div class="block-head">
         <h2 class="display block-title" id="workDaysTitle"></h2>
-        <span class="muted tiny">כל עיגול = יום עבודה (א׳–ה׳)</span>
+        <span class="muted tiny">לחיצה על עיגול = פירוט היום</span>
       </div>
       <div class="dots" id="dots"></div>
     </section>
@@ -163,19 +163,21 @@
 <dialog id="summary" class="sheet">
   <div class="sheet-body summary">
     <span class="muted" id="sumDate"></span>
-    <h2 class="display block-title">סיכום היום</h2>
+    <h2 class="display block-title" id="sumTitle">סיכום היום</h2>
+    <div class="sum-holiday" id="sumHoliday" hidden></div>
     <div class="sum-hero">
       <span class="display sum-hours" id="sumHours"></span>
       <span class="muted">שעות עבודה</span>
     </div>
     <div class="sum-sessions" id="sumSessions"></div>
-    <div class="line"><span>הרווחת היום</span><span class="leader"></span><span class="val strong" id="sumMoney"></span></div>
+    <div class="line"><span id="sumMoneyLabel">הרווחת היום</span><span class="leader"></span><span class="val strong" id="sumMoney"></span></div>
     <div class="sum-month">
-      <span>סה״כ החודש</span>
+      <span id="sumMonthLabel">סה״כ החודש</span>
       <span class="display sum-month-num" id="sumMonth"></span>
       <span class="muted small" id="sumMonthHours"></span>
     </div>
     <button type="button" class="outline-btn filled" id="sumClose">מעולה, תודה</button>
+    <button type="button" class="outline-btn" id="sumEdit">תיקון השעות של היום הזה</button>
     <button type="button" class="link-btn center" id="sumReopen" hidden>סגרתי בטעות – פתיחת היום מחדש</button>
   </div>
 </dialog>

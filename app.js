@@ -265,7 +265,7 @@
       if (isWorkday(dt)) {
         workDays++;
         var cls = 'd' + (mins > 0 ? ' worked' : '') + (key === todayKey ? ' today' : '');
-        dotsHtml += '<span class="' + cls + '" title="' + esc(fmtDay.format(dt)) + ' ' + d + '">' + d + '</span>';
+        dotsHtml += '<button type="button" class="' + cls + '" data-key="' + key + '" aria-label="' + esc(fmtDay.format(dt) + ' ' + d + ' – פירוט') + '">' + d + '</button>';
       }
     }
 
@@ -396,6 +396,9 @@
       var x = dayMinutes(iso(new Date(d.getFullYear(), d.getMonth(), i)));
       if (x > 0) { monthMin += x; monthDays++; }
     }
+    var todayKey = iso(new Date());
+    var isTodayKey = key === todayKey;
+    var isFuture = key > todayKey;
     var breaks = 0, html = '';
     list.forEach(function (s, j) {
       if (j > 0 && list[j - 1].out) breaks += span(toMin(list[j - 1].out), toMin(s.in));
@@ -403,6 +406,16 @@
         '<span class="val">' + esc(s.in) + '–' + esc(s.out || '…') + ' · ' + hm(sessMinutes(s)) + '</span></div>';
     });
     if (breaks > 0) html += '<div class="sum-break">הפסקות: ' + hm(breaks) + ' שעות (לא נספרו)</div>';
+    if (!list.length) html = '<div class="sum-empty">' + (isFuture ? 'היום הזה עוד לא הגיע' : 'אין שעות רשומות ביום הזה') + '</div>';
+    var hol = H.holidaysOn(d);
+    $('sumHoliday').hidden = !hol.length;
+    $('sumHoliday').textContent = hol.length ? hol.map(function (h) { return h.name; }).join(' · ') : '';
+    $('sumTitle').textContent = isTodayKey ? 'סיכום היום' : 'פירוט יום עבודה';
+    $('sumMoneyLabel').textContent = isTodayKey ? 'הרווחת היום' : 'הרווחת ביום הזה';
+    $('sumMonthLabel').textContent = 'סה״כ ' + fmtMonth.format(d);
+    $('sumEdit').hidden = isFuture;
+    $('sumEdit').textContent = list.length ? 'תיקון השעות של היום הזה' : 'הוספת שעות ליום הזה';
+    $('sumEdit').dataset.key = key;
     $('sumDate').textContent = fmtDay.format(d) + ', ' + fmtDate.format(d);
     $('sumHours').textContent = hm(mins);
     $('sumSessions').innerHTML = html;
@@ -415,6 +428,20 @@
     $('summary').showModal();
   }
   $('sumClose').addEventListener('click', function () { $('summary').close(); });
+  // מעבר לעריכת היום מתוך הפירוט
+  $('sumEdit').addEventListener('click', function () {
+    var key = $('sumEdit').dataset.key, now = new Date();
+    $('summary').close();
+    editing = (key === iso(now) || key === openShiftKey(now)) ? null : key;
+    showMsg('');
+    reloadAll();
+    $('dialCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  // לחיצה על עיגול של יום פותחת את הפירוט שלו
+  $('dots').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-key]');
+    if (b) showSummary(b.dataset.key);
+  });
 
   // עריכה ידנית של משמרות
   $('sessions').addEventListener('input', function (ev) {

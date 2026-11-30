@@ -347,6 +347,17 @@ button { cursor: pointer; }
 .ghost-btn.neutral { color: var(--muted); }
 .link-btn.center { align-self: center; }
 
+/* עיגולי הימים – לחיצים */
+.dots .d { background: transparent; padding: 0; font-family: inherit; cursor: pointer; transition: transform .1s; }
+.dots .d:hover, .dots .d:focus-visible { transform: scale(1.12); outline: none; box-shadow: 0 0 0 3px var(--line); }
+.sum-holiday {
+  align-self: flex-start; font-size: 13px; font-weight: 700;
+  background: var(--pink); border: 2px solid var(--ink); border-radius: 999px; padding: 4px 12px;
+}
+.sum-holiday[hidden] { display: none; }
+.sum-empty { font-size: 15px; color: var(--muted); text-align: center; padding: 8px; }
+#sumEdit[hidden] { display: none; }
+
 </style>
 </head>
 <body>
@@ -441,7 +452,7 @@ button { cursor: pointer; }
     <section class="block">
       <div class="block-head">
         <h2 class="display block-title" id="workDaysTitle"></h2>
-        <span class="muted tiny">כל עיגול = יום עבודה (א׳–ה׳)</span>
+        <span class="muted tiny">לחיצה על עיגול = פירוט היום</span>
       </div>
       <div class="dots" id="dots"></div>
     </section>
@@ -495,19 +506,21 @@ button { cursor: pointer; }
 <dialog id="summary" class="sheet">
   <div class="sheet-body summary">
     <span class="muted" id="sumDate"></span>
-    <h2 class="display block-title">סיכום היום</h2>
+    <h2 class="display block-title" id="sumTitle">סיכום היום</h2>
+    <div class="sum-holiday" id="sumHoliday" hidden></div>
     <div class="sum-hero">
       <span class="display sum-hours" id="sumHours"></span>
       <span class="muted">שעות עבודה</span>
     </div>
     <div class="sum-sessions" id="sumSessions"></div>
-    <div class="line"><span>הרווחת היום</span><span class="leader"></span><span class="val strong" id="sumMoney"></span></div>
+    <div class="line"><span id="sumMoneyLabel">הרווחת היום</span><span class="leader"></span><span class="val strong" id="sumMoney"></span></div>
     <div class="sum-month">
-      <span>סה״כ החודש</span>
+      <span id="sumMonthLabel">סה״כ החודש</span>
       <span class="display sum-month-num" id="sumMonth"></span>
       <span class="muted small" id="sumMonthHours"></span>
     </div>
     <button type="button" class="outline-btn filled" id="sumClose">מעולה, תודה</button>
+    <button type="button" class="outline-btn" id="sumEdit">תיקון השעות של היום הזה</button>
     <button type="button" class="link-btn center" id="sumReopen" hidden>סגרתי בטעות – פתיחת היום מחדש</button>
   </div>
 </dialog>
@@ -934,7 +947,7 @@ button { cursor: pointer; }
       if (isWorkday(dt)) {
         workDays++;
         var cls = 'd' + (mins > 0 ? ' worked' : '') + (key === todayKey ? ' today' : '');
-        dotsHtml += '<span class="' + cls + '" title="' + esc(fmtDay.format(dt)) + ' ' + d + '">' + d + '</span>';
+        dotsHtml += '<button type="button" class="' + cls + '" data-key="' + key + '" aria-label="' + esc(fmtDay.format(dt) + ' ' + d + ' – פירוט') + '">' + d + '</button>';
       }
     }
 
@@ -1065,6 +1078,9 @@ button { cursor: pointer; }
       var x = dayMinutes(iso(new Date(d.getFullYear(), d.getMonth(), i)));
       if (x > 0) { monthMin += x; monthDays++; }
     }
+    var todayKey = iso(new Date());
+    var isTodayKey = key === todayKey;
+    var isFuture = key > todayKey;
     var breaks = 0, html = '';
     list.forEach(function (s, j) {
       if (j > 0 && list[j - 1].out) breaks += span(toMin(list[j - 1].out), toMin(s.in));
@@ -1072,6 +1088,16 @@ button { cursor: pointer; }
         '<span class="val">' + esc(s.in) + '–' + esc(s.out || '…') + ' · ' + hm(sessMinutes(s)) + '</span></div>';
     });
     if (breaks > 0) html += '<div class="sum-break">הפסקות: ' + hm(breaks) + ' שעות (לא נספרו)</div>';
+    if (!list.length) html = '<div class="sum-empty">' + (isFuture ? 'היום הזה עוד לא הגיע' : 'אין שעות רשומות ביום הזה') + '</div>';
+    var hol = H.holidaysOn(d);
+    $('sumHoliday').hidden = !hol.length;
+    $('sumHoliday').textContent = hol.length ? hol.map(function (h) { return h.name; }).join(' · ') : '';
+    $('sumTitle').textContent = isTodayKey ? 'סיכום היום' : 'פירוט יום עבודה';
+    $('sumMoneyLabel').textContent = isTodayKey ? 'הרווחת היום' : 'הרווחת ביום הזה';
+    $('sumMonthLabel').textContent = 'סה״כ ' + fmtMonth.format(d);
+    $('sumEdit').hidden = isFuture;
+    $('sumEdit').textContent = list.length ? 'תיקון השעות של היום הזה' : 'הוספת שעות ליום הזה';
+    $('sumEdit').dataset.key = key;
     $('sumDate').textContent = fmtDay.format(d) + ', ' + fmtDate.format(d);
     $('sumHours').textContent = hm(mins);
     $('sumSessions').innerHTML = html;
@@ -1084,6 +1110,20 @@ button { cursor: pointer; }
     $('summary').showModal();
   }
   $('sumClose').addEventListener('click', function () { $('summary').close(); });
+  // מעבר לעריכת היום מתוך הפירוט
+  $('sumEdit').addEventListener('click', function () {
+    var key = $('sumEdit').dataset.key, now = new Date();
+    $('summary').close();
+    editing = (key === iso(now) || key === openShiftKey(now)) ? null : key;
+    showMsg('');
+    reloadAll();
+    $('dialCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  // לחיצה על עיגול של יום פותחת את הפירוט שלו
+  $('dots').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-key]');
+    if (b) showSummary(b.dataset.key);
+  });
 
   // עריכה ידנית של משמרות
   $('sessions').addEventListener('input', function (ev) {
