@@ -10,14 +10,25 @@
   function load() {
     try {
       var raw = JSON.parse(localStorage.getItem(STORE_KEY));
-      if (raw && raw.entries) {
-        raw.settings = Object.assign({}, DEFAULTS, raw.settings || {});
-        return raw;
-      }
-    } catch (e) { /* נתונים פגומים – מתחילים מחדש */ }
+      if (raw && raw.entries) return normalize(raw);
+    } catch (e) { /* אין גישה או נתונים פגומים – מתחילים מחדש */ }
     return { settings: Object.assign({}, DEFAULTS), entries: {} };
   }
-  function persist() { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+  function normalize(raw) {
+    return { settings: Object.assign({}, DEFAULTS, raw.settings || {}), entries: raw.entries || {} };
+  }
+  var cloud = null;        // שמירה בחשבון Claude (כשהאפליקציה פתוחה דרך Claude)
+  var cloudTimer = null;
+  var downloads = null;     // הורדת קבצים דרך Claude
+  function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) { /* בלי שמירה מקומית */ }
+    if (cloud) {
+      clearTimeout(cloudTimer);
+      cloudTimer = setTimeout(function () {
+        cloud.set({ settings: data.settings, entries: data.entries, savedAt: Date.now() }).catch(function () {});
+      }, 400);
+    }
+  }
 
   var data = load();
   var view = { year: 0, month: 0 };      // החודש שמוצג בתלוש
@@ -234,10 +245,18 @@
     renderAll();
   });
 
+  var deleteArmed = false;
+  function disarmDelete() { deleteArmed = false; $('deleteBtn').textContent = 'מחיקת היום'; }
   $('deleteBtn').addEventListener('click', function () {
     var now = new Date(), key = editing || iso(now);
     if (!data.entries[key]) return;
-    if (!confirm('למחוק את השעות של היום הזה?')) return;
+    if (!deleteArmed) {
+      deleteArmed = true;
+      $('deleteBtn').textContent = 'בטוח? ללחוץ שוב';
+      setTimeout(disarmDelete, 4000);
+      return;
+    }
+    disarmDelete();
     delete data.entries[key];
     persist();
     fillInputs(now);
@@ -307,13 +326,22 @@
       lines.push([d + '/' + (m + 1) + '/' + y, fmtDay.format(dt), e.in, e.out || '', (mins / 60).toFixed(2), (mins / 60 * rate).toFixed(2)].join(','));
     }
     lines.push(['סה״כ', '', '', '', (total / 60).toFixed(2), (total / 60 * rate).toFixed(2)].join(','));
-    var blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'שעות-' + data.settings.name + '-' + (m + 1) + '-' + y + '.csv';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    var csv = '\ufeff' + lines.join('\n');
+    var filename = 'shaot-' + (m + 1) + '-' + y + '.csv';
+    function plainDownload() {
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }
+    if (downloads) {
+      downloads.save({ filename: filename, data: new Blob([csv], { type: 'text/csv;charset=utf-8' }) }).catch(function () {});
+    } else {
+      plainDownload();
+    }
   });
 
   // ---------- הפעלה ----------
@@ -323,6 +351,31 @@
   var lastDay = iso(start);
   fillInputs(start);
   renderAll();
+
+  // סנכרון עם חשבון Claude, אם האפליקציה פתוחה דרך קישור של Claude
+  if (window.claude && typeof window.claude.use === 'function') {
+    window.claude.use('downloads').then(function (d) { downloads = d; }).catch(function () {});
+    Promise.all([window.claude.use('db'), window.claude.use('user')]).then(function (r) {
+      var db = r[0], user = r[1];
+      if (!db || !user) return null;
+      return Promise.resolve(user.id()).then(function (id) {
+        if (!id) return null;
+        var doc = db.doc('data/users/' + id + '/yoman');
+        return doc.get().then(function (snap) {
+          var remote = snap && (typeof snap.data === 'function' ? snap.data() : snap);
+          cloud = doc;
+          if (remote && remote.entries) {
+            data = normalize(remote);
+            try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
+            fillInputs(new Date());
+            renderAll();
+          } else {
+            persist();
+          }
+        });
+      });
+    }).catch(function () { /* ממשיכים עם שמירה מקומית */ });
+  }
 
   // עדכון חי כל 30 שניות (שעון, ברכה, ומעבר ליום חדש בחצות)
   setInterval(function () {
