@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>360° – הדמיות שיתוף ויומן</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Heebo:wght@400;500;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #DCE2F2; color: #050505; font-family: Heebo, system-ui, sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; padding: 36px 20px 100px; display: flex; flex-direction: column; gap: 48px; }
+  h1 { margin: 0; font-size: clamp(34px, 5vw, 56px); font-weight: 900; line-height: 1; }
+  h2 { margin: 0; font-size: 28px; font-weight: 900; }
+  .lead { margin: 8px 0 0; font-size: 18px; color: #2A2A2A; }
+  .step { display: flex; flex-direction: column; gap: 16px; }
+  .step-head { display: flex; align-items: baseline; gap: 12px; }
+  .step-num { font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 44px; line-height: 1; color: #0A2BFF; }
+  .caption { font-size: 15px; color: #2A2A2A; max-width: 760px; line-height: 1.5; }
+  .blur { filter: blur(6px); user-select: none; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .ltr { direction: ltr; unicode-bidi: isolate; }
+
+  /* ---------- תמונת השיתוף 1200x630 ---------- */
+  .og-wrap { width: 100%; max-width: 1200px; }
+  .og-scale { width: 1200px; height: 630px; transform-origin: top right; }
+  .og { width: 1200px; height: 630px; background: #0A2BFF; color: #FFFFFF; position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+  .og-main { padding: 48px 56px; display: flex; flex-direction: column; justify-content: space-between; position: relative; z-index: 1; }
+  .og-bigword { position: absolute; left: -30px; bottom: -70px; font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 420px; line-height: 1; color: transparent; -webkit-text-stroke: 3px rgba(255,255,255,.22); direction: ltr; z-index: 0; }
+  .og-top { display: flex; justify-content: space-between; align-items: center; }
+  .og-mark { font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 84px; line-height: .8; direction: ltr; }
+  .og-chip { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 20px; background: #FFFFFF; color: #050505; border-radius: 999px; padding: 8px 20px; direction: ltr; }
+  .og-title { font-size: 72px; font-weight: 900; line-height: .98; letter-spacing: -1px; margin: 0; }
+  .og-meta { display: flex; gap: 40px; font-family: 'JetBrains Mono', monospace; }
+  .og-meta div { display: flex; flex-direction: column; gap: 4px; border-top: 4px solid #FFFFFF; padding-top: 10px; min-width: 120px; }
+  .og-meta span { font-size: 16px; color: #E3E8FF; }
+  .og-meta b { font-size: 34px; }
+  .og-stub { background: #050505; padding: 40px 32px; display: flex; flex-direction: column; justify-content: space-between; border-right: 4px dashed #0A2BFF; position: relative; z-index: 1; }
+  .og-stub .lbl { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #A8A8A8; }
+  .og-stub .who { font-size: 30px; font-weight: 900; line-height: 1.1; }
+  .og-hidden { display: inline-block; font-size: 14px; font-weight: 700; background: #FF7A3D; color: #050505; border-radius: 999px; padding: 4px 12px; }
+  .og-seats { font-size: 22px; font-weight: 900; color: #FF7A3D; }
+  .barcode { height: 90px; background: repeating-linear-gradient(90deg, #FFFFFF 0 4px, transparent 4px 7px, #FFFFFF 7px 9px, transparent 9px 14px, #FFFFFF 14px 19px, transparent 19px 22px); }
+
+  /* ---------- מסגרות ההדמיה ---------- */
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .phone { width: 390px; max-width: 100%; border-radius: 40px; background: #050505; padding: 12px; box-shadow: 0 20px 50px rgba(5,5,5,.25); }
+  .screen { border-radius: 30px; overflow: hidden; height: 760px; display: flex; flex-direction: column; }
+  .mini-og { width: 100%; aspect-ratio: 1200 / 630; overflow: hidden; position: relative; }
+  .mini-og .og-scale { position: absolute; top: 0; right: 0; }
+
+  /* פיד בסגנון רשת מקצועית */
+  .feed { background: #F3F2EF; flex: 1; padding: 10px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .appbar { background: #FFFFFF; padding: 12px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #E0DFDC; }
+  .search { flex: 1; height: 34px; border-radius: 6px; background: #EEF3F8; }
+  .post { background: #FFFFFF; border-radius: 10px; overflow: hidden; border: 1px solid #E0DFDC; }
+  .post-head { display: flex; gap: 10px; padding: 12px; align-items: center; }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; background: #8FA3C9; flex: 0 0 46px; }
+  .post-text { padding: 0 12px 12px; font-size: 14px; line-height: 1.5; }
+  .link-meta { padding: 10px 12px; background: #EEF3F8; display: flex; flex-direction: column; gap: 2px; }
+  .link-meta b { font-size: 14px; }
+  .link-meta span { font-size: 12px; color: #5A5A5A; }
+  .reacts { display: flex; justify-content: space-around; padding: 10px 6px; font-size: 13px; font-weight: 700; color: #5A5A5A; border-top: 1px solid #E0DFDC; }
+
+  /* צ'אט */
+  .chat-top { background: #0B6B5C; color: #FFFFFF; padding: 14px; display: flex; align-items: center; gap: 10px; }
+  .chat { flex: 1; background: #ECE5DD; padding: 14px 10px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+  .bubble { max-width: 86%; background: #FFFFFF; border-radius: 10px; padding: 6px; font-size: 14px; line-height: 1.45; box-shadow: 0 1px 1px rgba(0,0,0,.12); }
+  .bubble.me { align-self: flex-start; background: #DCF8C6; }
+  .bubble.them { align-self: flex-end; }
+  .bubble .card { border-radius: 8px; overflow: hidden; background: rgba(0,0,0,.05); margin-bottom: 6px; }
+  .bubble .card .t { padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .bubble .card .t b { font-size: 13px; }
+  .bubble .card .t span { font-size: 11px; color: #4A4A4A; }
+  .time { font-size: 10px; color: #6A6A6A; text-align: left; margin-top: 2px; }
+  .chat-input { background: #F0F0F0; padding: 10px; display: flex; gap: 8px; align-items: center; }
+  .chat-input div { flex: 1; height: 40px; border-radius: 20px; background: #FFFFFF; }
+
+  /* יומן */
+  .cal { background: #FFFFFF; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .cal-top { padding: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E4E4E4; }
+  .hours { position: relative; flex: 1; }
+  .hour { height: 56px; border-top: 1px solid #EFEFEF; position: relative; }
+  .hour span { position: absolute; right: 8px; top: -9px; background: #FFFFFF; padding: 0 4px; font-size: 11px; color: #6A6A6A; direction: ltr; }
+  .event { position: absolute; right: 56px; left: 12px; border-radius: 10px; background: #0A2BFF; color: #FFFFFF; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; border-right: 6px solid #FF7A3D; }
+  .event b { font-size: 16px; font-weight: 900; }
+  .event span { font-size: 12px; color: #E3E8FF; }
+  .detail { width: 380px; max-width: 100%; background: #FFFFFF; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 20px 50px rgba(5,5,5,.15); }
+  .detail-row { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; }
+  .detail-row svg { flex: 0 0 22px; color: #0A2BFF; margin-top: 2px; }
+  .btn { min-height: 48px; border-radius: 12px; border: none; background: #0A2BFF; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+  .note { font-size: 13px; color: #3A3A3A; }
+  a.home { position: fixed; bottom: 16px; left: 16px; z-index: 50; min-height: 48px; display: flex; align-items: center; padding: 0 18px; border-radius: 999px; background: #050505; color: #FFFFFF; font-weight: 800; text-decoration: none; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>הדמיות: שיתוף והוספה ליומן</h1>
+    <p class="lead">מה רואים אחרי ההרשמה, ומה רואים החברים שמקבלים את השיתוף. שמות ותוכן לדוגמה בלבד.</p>
+  </div>
+
+  <!-- 1. התמונה עצמה -->
+  <section class="step">
+    <div class="step-head"><span class="step-num">01</span><h2>התמונה ששולחים: כרטיס עלייה</h2></div>
+    <p class="caption">זו התמונה שמופיעה אוטומטית כשמשתפים את הקישור. פרטי הכנס בגדול וברור. השם והתפקיד של מי שנרשם מטושטשים, כדי לשמור על פרטיות.</p>
+    <div class="og-wrap" id="ogWrap">
+      <div class="og-scale" id="ogScale">
+        <div class="og" id="ogCard">
+          <span class="og-bigword" aria-hidden="true">CYBER</span>
+          <div class="og-main">
+            <div class="og-top">
+              <span class="og-mark">360°</span>
+              <span class="og-chip">BOARDING PASS · CYB-014</span>
+            </div>
+            <h3 class="og-title">Zero Trust בשטח:<br>מה באמת עובד</h3>
+            <div class="og-meta">
+              <div><span>DATE</span><b class="ltr">14.01</b></div>
+              <div><span>TIME</span><b class="ltr">09:00</b></div>
+              <div><span>CITY</span><b style="font-family: Heebo, sans-serif">תל אביב</b></div>
+              <div><span>GATE</span><b class="ltr">CYBER</b></div>
+            </div>
+          </div>
+          <div class="og-stub">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <span class="lbl">PASSENGER</span>
+              <span class="who blur" aria-label="שם מוסתר">דנה לוי<br>CISO · בנק</span>
+              <span class="og-hidden">הפרטים מוסתרים</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <span class="og-seats">נשארו 9 מקומות</span>
+              <div class="barcode" aria-hidden="true"></div>
+              <span class="lbl ltr" style="text-align: right">מטוב מכירות · 360°</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2-3. איך זה נראה ברשתות -->
+  <section class="step">
+    <div class="step-head"><span class="step-num">02</span><h2>איך החברים רואים את זה</h2></div>
+    <p class="caption">אותה תמונה, בפוסט ברשת מקצועית ובהודעה בצ'אט. מי שלוחץ מגיע ישר לדף הכנס.</p>
+    <div class="row">
+
+      <div class="phone" aria-label="הדמיה של פוסט ברשת מקצועית">
+        <div class="screen">
+          <div class="appbar"><span class="avatar" style="width: 30px; height: 30px; flex-basis: 30px"></span><div class="search"></div></div>
+          <div class="feed">
+            <article class="post">
+              <div class="post-head">
+                <span class="avatar"></span>
+                <div style="display: flex; flex-direction: column; gap: 2px">
+                  <b style="font-size: 14px">אבי כהן</b>
+                  <span style="font-size: 12px; color: #5A5A5A">מנהל אבטחת מידע · עכשיו</span>
+                </div>
+              </div>
+              <p class="post-text" style="margin: 0">שמרתי מקום בכנס על Zero Trust בשטח ב-14.01. סדר יום רציני, פאנל של מנהלי אבטחה מהשטח. מי מגיע? 👇</p>
+              <div class="mini-og" data-og></div>
+              <div class="link-meta"><b>אני בטיסה ל-Zero Trust בשטח · 14.01</b><span class="ltr" style="text-align: right">360.mituv.co.il</span></div>
+              <div class="reacts"><span>לייק</span><span>תגובה</span><span>שיתוף</span><span>שליחה</span></div>
+            </article>
+            <article class="post" style="opacity: .5"><div class="post-head"><span class="avatar"></span><div style="display: flex; flex-direction: column; gap: 6px; flex: 1"><span style="height: 10px; width: 60%; background: #DDD; border-radius: 4px"></span><span style="height: 10px; width: 40%; background: #EEE; border-radius: 4px"></span></div></div></article>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone" aria-label="הדמיה של הודעה בצ'אט">
+        <div class="screen">
+          <div class="chat-top"><span class="avatar" style="width: 38px; height: 38px; flex-basis: 38px; background: #9BC9BF"></span><div style="display: flex; flex-direction: column"><b style="font-size: 16px">צוות אבטחה 🔒</b><span style="font-size: 12px; opacity: .85">אבי, מיכל, רון ועוד 5</span></div></div>
+          <div class="chat">
+            <div class="bubble me">
+              <div class="card"><div class="mini-og" data-og></div><div class="t"><b>אני בטיסה ל-Zero Trust בשטח · 14.01</b><span>נשארו 9 מקומות. מי מצטרף/ת?</span><span class="ltr" style="text-align: right">360.mituv.co.il</span></div></div>
+              נרשמתי לזה, נראה ממש רלוונטי לפרויקט שלנו. מישהו מצטרף?
+              <div class="time">09:41</div>
+            </div>
+            <div class="bubble them">אני בפנים! נרשם עכשיו 🙌<div class="time">09:43</div></div>
+            <div class="bubble them">שלחתי גם לרון<div class="time">09:44</div></div>
+          </div>
+          <div class="chat-input"><div></div></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 4. יומן -->
+  <section class="step">
+    <div class="step-head"><span class="step-num">03</span><h2>אחרי "הוספה ליומן"</h2></div>
+    <p class="caption">הכנס נכנס ליומן של הנרשם (גוגל, אאוטלוק או אפל) בצבע של 360°, עם הכתובת, קישור לסדר היום ותזכורת יום לפני.</p>
+    <div class="row">
+      <div class="phone" aria-label="הדמיה של יומן">
+        <div class="screen">
+          <div class="cal">
+            <div class="cal-top"><b style="font-size: 20px">יום חמישי, 14 בינואר</b><span class="mono" style="font-size: 13px; color: #6A6A6A">JAN 14</span></div>
+            <div class="hours">
+              <div class="hour"><span>07:00</span></div><div class="hour"><span>08:00</span></div><div class="hour"><span>09:00</span></div><div class="hour"><span>10:00</span></div><div class="hour"><span>11:00</span></div><div class="hour"><span>12:00</span></div><div class="hour"><span>13:00</span></div><div class="hour"><span>14:00</span></div><div class="hour"><span>15:00</span></div><div class="hour"><span>16:00</span></div><div class="hour"><span>17:00</span></div>
+              <div class="event" style="top: 112px; height: 280px">
+                <span class="mono ltr" style="text-align: right; font-size: 11px; color: #FFFFFF">360° · CYBER</span>
+                <b>Zero Trust בשטח: מה באמת עובד</b>
+                <span>09:00–14:00 · תל אביב</span>
+              </div>
+              <div style="position: absolute; right: 56px; left: 12px; top: 448px; height: 40px; border-radius: 8px; background: #E7EAF0; padding: 8px 10px; font-size: 12px; color: #5A5A5A">פגישת צוות</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail">
+        <span class="mono ltr" style="text-align: right; font-size: 12px; font-weight: 700; color: #0A2BFF">360° · CYBER · BOARDING PASS</span>
+        <b style="font-size: 24px; font-weight: 900; line-height: 1.15">Zero Trust בשטח: מה באמת עובד</b>
+        <div class="detail-row"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span>יום חמישי, 14 בינואר<br>09:00–14:00</span></div>
+        <div class="detail-row"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg><span>[שם האולם והכתובת], תל אביב</span></div>
+        <div class="detail-row"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"></path><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg><span>סדר היום והכרטיס שלך:<br><span class="ltr" style="color: #0A2BFF">360.mituv.co.il/cyb-014</span></span></div>
+        <div class="detail-row"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10 21h4"></path></svg><span>תזכורת: יום לפני, ב-17:00</span></div>
+        <a class="btn" href="event.html">לסדר היום המלא</a>
+        <span class="note">כל השמות, הכתובות והקישורים כאן לדוגמה בלבד</span>
+      </div>
+    </div>
+  </section>
+</main>
+<a class="home" href="index.html">כל הדוגמאות</a>
+
+<script>
+  // משכפל את תמונת השיתוף לתוך ההדמיות, ומקטין לפי הרוחב
+  (function () {
+    var card = document.getElementById('ogCard');
+    document.querySelectorAll('[data-og]').forEach(function (box) {
+      var s = document.createElement('div');
+      s.className = 'og-scale';
+      s.appendChild(card.cloneNode(true));
+      box.appendChild(s);
+    });
+    function fit() {
+      document.querySelectorAll('.og-scale').forEach(function (s) {
+        var w = s.parentElement.clientWidth;
+        var k = Math.min(1, w / 1200);
+        s.style.transform = 'scale(' + k + ')';
+        if (s.id === 'ogScale') s.parentElement.style.height = (630 * k) + 'px';
+      });
+    }
+    window.addEventListener('resize', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    fit();
+  })();
+</script>
+</body>
+</html>
