@@ -124,7 +124,7 @@ button,input{font-family:inherit}
 </sc-for>
 </nav>
 
-<section style="max-width: 1320px; margin: 0 auto; padding: 26px 24px 140px; display: flex; flex-direction: column; gap: 18px">
+<section style="max-width: 1320px; margin: 0 auto; padding: 26px 24px 40px; display: flex; flex-direction: column; gap: 18px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px">
 <h2 style="margin: 0; font-size: clamp(30px, 3.6vw, 46px); font-weight: 900; line-height: 1">{{current.num}} · {{current.name}}</h2>
 
@@ -169,6 +169,27 @@ button,input{font-family:inherit}
 </div>
 <span style="font-size: 13px; color: #5A5E6A">פתרונות ופרטים לדוגמה בלבד</span>
 </section>
+
+<footer style="max-width: 1320px; margin: 0 auto; padding: 10px 24px 150px">
+<div style="background: #FFFFFF; border-radius: 28px; padding: 26px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px; box-shadow: 0 24px 50px rgba(17,19,24,0.08)">
+<div style="display: flex; flex-direction: column; gap: 6px; max-width: 420px">
+<b style="font-size: 28px; font-weight: 900; line-height: 1.1">מכירים מנהל IT שזה יעזור לו?</b>
+<span style="font-size: 16px; color: #3A3D46">שתפו את Market.IT בלחיצה.</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; flex: 1 1 420px; max-width: 560px" role="group" aria-label="שיתוף">
+<sc-for list="{{shares}}" as="sh" hint-placeholder-count="6">
+<a href="{{sh.href}}" target="_blank" rel="noopener" aria-label="{{sh.aria}}" style="{{sh.style}}">
+<span style="{{sh.icon}}">{{sh.glyph}}</span>
+<span style="font-size: 15px; font-weight: 800">{{sh.label}}</span>
+</a>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 18px 6px 0; font-size: 13px; color: #5A5E6A">
+<span style="font-family: 'Archivo Black', sans-serif; font-size: 16px; color: #111318; direction: ltr; display: flex; align-items: baseline">Market<span style="display: inline-block; width: 6px; height: 6px; border-radius: 2px; background: #5B2EFF; margin: 0 2px"></span>IT</span>
+<span>מרקט חכם לעולמות ה-IT</span>
+</div>
+</footer>
 
 <div style="position: sticky; bottom: 16px; padding: 0 16px; margin-top: -110px; z-index: 5">
 <div style="max-width: 720px; margin: 0 auto; background: #FFFFFF; border-radius: 22px; padding: 12px 12px 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 20px 44px rgba(17,19,24,0.22); border: 2px solid #111318">
@@ -330,6 +351,27 @@ class Component extends DCLogic {
     const inCart = cart.filter((id) => byId[id]);
     const n = inCart.length;
     const cartDots = inCart.slice(0, 5).map((id, k) => 'width: 30px; height: 36px; border-radius: 4px; border: 2px solid #FFFFFF; margin-left: ' + (k ? '-10px' : '0') + '; background: ' + byId[id].bg);
+    // נציגה אישית: ?rep=hagit בקישור
+    const REPS = { hagit: 'חגית', noa: 'נועה', michal: 'מיכל' };
+    let rep = '';
+    try {
+      const u = new URLSearchParams(window.location.search).get('rep');
+      if (u) { localStorage.setItem('mit-rep', u); rep = u; } else { rep = localStorage.getItem('mit-rep') || ''; }
+    } catch (e) { rep = ''; }
+    const base = 'https://talya-nachum.github.io/CRM/market/v4/';
+    const shareUrl = base + (rep ? '?rep=' + encodeURIComponent(rep) : '');
+    const shareText = 'Market.IT – מרקט חכם לעולמות ה-IT. כל מה שהארגון שלך צריך, במקום אחד:';
+    const E = encodeURIComponent;
+    const shareTile = 'min-height: 64px; border-radius: 16px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; text-decoration: none; color: #111318; background: ';
+    const iconCss = (bg, fg) => 'width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: Archivo Black, sans-serif; font-size: 16px; background: ' + bg + '; color: ' + fg;
+    const shares = [
+      { label: 'LinkedIn', glyph: 'in', bg: '#C9B8FF', ib: '#111318', ifg: '#FFFFFF', href: 'https://www.linkedin.com/sharing/share-offsite/?url=' + E(shareUrl) },
+      { label: 'WhatsApp', glyph: 'W', bg: '#2EE6A8', ib: '#111318', ifg: '#FFFFFF', href: 'https://wa.me/?text=' + E(shareText + ' ' + shareUrl) },
+      { label: 'Facebook', glyph: 'f', bg: '#7FD4FF', ib: '#111318', ifg: '#FFFFFF', href: 'https://www.facebook.com/sharer/sharer.php?u=' + E(shareUrl) },
+      { label: 'X', glyph: 'X', bg: '#FFD84D', ib: '#111318', ifg: '#FFFFFF', href: 'https://twitter.com/intent/tweet?text=' + E(shareText) + '&url=' + E(shareUrl) },
+      { label: 'מייל', glyph: '@', bg: '#FF8A65', ib: '#111318', ifg: '#FFFFFF', href: 'mailto:?subject=' + E('Market.IT – מרקט חכם לעולמות ה-IT') + '&body=' + E(shareText + '\n' + shareUrl) },
+      { label: 'טלגרם', glyph: 'T', bg: '#FF4FA3', ib: '#111318', ifg: '#FFFFFF', href: 'https://t.me/share/url?url=' + E(shareUrl) + '&text=' + E(shareText) }
+    ].map((x) => ({ ...x, aria: 'שיתוף ב־' + x.label, style: shareTile + x.bg, icon: iconCss(x.ib, x.ifg) }));
     const q = (st.q || '').trim();
     const ql = q.toLowerCase();
     const results = [];
@@ -348,7 +390,7 @@ class Component extends DCLogic {
       }));
     }
     return {
-      q, hasQ: !!q, results: results.slice(0, 6), noResults: !!q && results.length === 0,
+      shares, q, hasQ: !!q, results: results.slice(0, 6), noResults: !!q && results.length === 0,
       onQ: (e) => this.setState({ q: e.target.value }),
       tiles, aisles, products, cartDots,
       current: { num: cur.code, name: cur.name },

@@ -74,6 +74,12 @@ button,input{font-family:inherit}
 
 <section style="padding: 10px 16px 0; display: flex; flex-direction: column; gap: 10px">
 <h2 style="margin: 0; font-size: 21px; font-weight: 900">לאן לשלוח</h2>
+<sc-if value="{{hasRep}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 2px solid #5B2EFF; border-radius: 14px; padding: 10px 12px">
+<span style="width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; background: #5B2EFF; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 900">{{repInitial}}</span>
+<span style="font-size: 15px"><b>{{repName}}</b> מהצוות שלנו תטפל בבקשה שלך</span>
+</div>
+</sc-if>
 <div style="display: flex; flex-direction: column; gap: 4px"><label for="c-name" style="font-size: 14px; font-weight: 700">שם מלא</label><input id="c-name" type="text" autocomplete="name" style="height: 50px; border: 2px solid #D9DCE3; border-radius: 14px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318"></div>
 <div style="display: flex; flex-direction: column; gap: 4px"><label for="c-role" style="font-size: 14px; font-weight: 700">תפקיד</label><input id="c-role" type="text" autocomplete="organization-title" style="height: 50px; border: 2px solid #D9DCE3; border-radius: 14px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318"></div>
 <div style="display: flex; flex-direction: column; gap: 4px"><label for="c-mail" style="font-size: 14px; font-weight: 700">מייל ארגוני</label><input id="c-mail" type="email" autocomplete="email" dir="ltr" style="height: 50px; border: 2px solid #D9DCE3; border-radius: 14px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318"></div>
@@ -116,6 +122,13 @@ button,input{font-family:inherit}
 class Component extends DCLogic {
   renderVals() {
     const st = this.state || {};
+    const REPS = { hagit: 'חגית', noa: 'נועה', michal: 'מיכל' };
+    let rep = '';
+    try {
+      const u = new URLSearchParams(window.location.search).get('rep');
+      if (u) { localStorage.setItem('mit-rep', u); rep = u; } else { rep = localStorage.getItem('mit-rep') || ''; }
+    } catch (e) { rep = ''; }
+    const repName = rep ? (REPS[rep] || decodeURIComponent(rep)) : '';
     const all = [
       { id: 'a', code: 'SEC', title: 'הגנה על תחנות קצה (EDR)', bg: '#5B2EFF' },
       { id: 'b', code: 'NET', title: 'SD-WAN לסניפים', bg: '#2EE6A8' },
@@ -147,7 +160,8 @@ class Component extends DCLogic {
       countLine: nText,
       notSent: !st.sent, sent: !!st.sent,
       send: () => this.setState({ sent: true }),
-      doneLine: mode === 'mail' ? 'מייל מקדים על ' + nText + ' בדרך אליכם.' : 'נחזור אליכם ' + modeText + ' על ' + nText + '.',
+      hasRep: !!repName, repName, repInitial: repName ? repName.charAt(0) : '',
+      doneLine: (repName ? repName + ' ' : '') + (mode === 'mail' ? (repName ? 'תשלח לכם מייל מקדים על ' : 'מייל מקדים על ') + nText + (repName ? '.' : ' בדרך אליכם.') : (repName ? 'תחזור אליכם ' : 'נחזור אליכם ') + modeText + ' על ' + nText + '.'),
       doneBoxes: list.map((x, k) => boxCss(x.bg, k)),
       steps: [
         { t: 'מייל מקדים', d: 'עוד היום' },
