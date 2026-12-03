@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Market.IT">
 <meta property="og:title" content="Market.IT – המרקט החכם לעולמות ה-IT">
-<meta property="og:description" content="כל מה שהארגון שלך צריך. במקום אחד, בשקט. בלי לרוץ בין ספקים.">
+<meta property="og:description" content="כל מה שהארגון שלך צריך. במקום אחד, בשקט.">
 <meta property="og:image" content="https://talya-nachum.github.io/CRM/market/v4/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -53,21 +53,21 @@ button,input{font-family:inherit}
 <span style="{{it.box}}"></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
 <b style="font-size: 15px; line-height: 1.25">{{it.title}}</b>
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5A5E6A; direction: ltr; text-align: right">{{it.code}} · [שם הלקוח]</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5A5E6A; direction: ltr; text-align: right">{{it.code}} · [יצרן] · [שותף]</span>
 </div>
 <button type="button" onClick="{{it.remove}}" aria-label="{{it.aria}}" style="width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; border: 2px solid #D9DCE3; background: #FFFFFF; color: #111318; font-size: 20px; font-weight: 800; cursor: pointer">×</button>
 </div>
 </sc-for>
-<div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; padding-top: 4px"><span>{{countLine}}</span><span>+ השוואה ביניהם</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; padding-top: 4px"><span>{{countLine}}</span><span></span></div>
 <span style="font-size: 13px; color: #5A5E6A">בלי התחייבות. אתם מחליטים מה הלאה.</span>
 </section>
 
 <section style="padding: 6px 16px 0; display: flex; flex-direction: column; gap: 10px">
-<h2 style="margin: 0; font-size: 21px; font-weight: 900">איך תרצו לקבל את המידע?</h2>
+<h2 style="margin: 0; font-size: 21px; font-weight: 900">איך נוח לכם להמשיך?</h2>
 <sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
 <button type="button" onClick="{{m.pick}}" style="{{m.style}}">
 <span style="{{m.radio}}"></span>
-<span style="display: flex; flex-direction: column; align-items: flex-start; text-align: right"><b style="font-size: 16px">{{m.label}}</b><span style="font-size: 13px; color: #3A3D46">{{m.note}}</span></span>
+<b style="font-size: 16px; text-align: right">{{m.label}}</b>
 </button>
 </sc-for>
 </section>
@@ -75,12 +75,16 @@ button,input{font-family:inherit}
 <section style="padding: 10px 16px 0; display: flex; flex-direction: column; gap: 10px">
 <h2 style="margin: 0; font-size: 21px; font-weight: 900">לאן לשלוח</h2>
 <div style="display: flex; flex-direction: column; gap: 4px"><label for="c-name" style="font-size: 14px; font-weight: 700">שם מלא</label><input id="c-name" type="text" autocomplete="name" style="height: 50px; border: 2px solid #D9DCE3; border-radius: 14px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318"></div>
-<div style="display: flex; flex-direction: column; gap: 4px"><label for="c-mail" style="font-size: 14px; font-weight: 700">מייל עבודה</label><input id="c-mail" type="email" autocomplete="email" dir="ltr" style="height: 50px; border: 2px solid #D9DCE3; border-radius: 14px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="c-role" style="font-size: 14px; font-weight: 700">תפקיד</label><input id="c-role" type="text" autocomplete="organization-title" style="height: 50px; border: 2px solid #D9DCE3; border-radius: 14px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="c-mail" style="font-size: 14px; font-weight: 700">מייל ארגוני</label><input id="c-mail" type="email" autocomplete="email" dir="ltr" style="height: 50px; border: 2px solid #D9DCE3; border-radius: 14px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318"></div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
 <div style="display: flex; flex-direction: column; gap: 4px"><label for="c-phone" style="font-size: 14px; font-weight: 700">טלפון</label><input id="c-phone" type="tel" autocomplete="tel" dir="ltr" style="height: 50px; border: 2px solid #D9DCE3; border-radius: 14px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318"></div>
 <div style="display: flex; flex-direction: column; gap: 4px"><label for="c-org" style="font-size: 14px; font-weight: 700">ארגון</label><input id="c-org" type="text" autocomplete="organization" style="height: 50px; border: 2px solid #D9DCE3; border-radius: 14px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318"></div>
 </div>
-<span style="font-size: 13px; color: #3A3D46; line-height: 1.45">הפרטים יגיעו למטוב מכירות ולספקים של הפתרונות שבחרתם, רק כדי לשלוח לכם מידע עליהם. בלי רשימות תפוצה.</span>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #3A3D46; min-height: 44px">
+<input type="checkbox" style="width: 22px; height: 22px; margin: 1px 0 0; flex: 0 0 22px; accent-color: #5B2EFF">
+<span>אני מאשר/ת שהפרטים יגיעו למטוב מכירות ולספקים של הפתרונות שבחרתי, רק כדי ליצור איתי קשר לגביהם. בלי רשימות תפוצה.</span>
+</label>
 <button type="button" onClick="{{send}}" style="min-height: 58px; border-radius: 16px; border: none; background: #5B2EFF; color: #FFFFFF; font-size: 18px; font-weight: 900; cursor: pointer">שליחת הבקשה</button>
 <span style="font-size: 12px; color: #5A5E6A; text-align: center">פתרונות ופרטים לדוגמה בלבד</span>
 </section>
@@ -121,11 +125,11 @@ class Component extends DCLogic {
     const list = all.filter((x) => removed.indexOf(x.id) < 0);
     const boxCss = (bg, k) => 'width: 26px; height: 32px; flex: 0 0 26px; border-radius: 3px; background: ' + bg + (k != null ? '; border: 2px solid #FFFFFF; margin-left: ' + (k ? '-8px' : '0') : '');
     const items = list.map((x) => ({ ...x, box: boxCss(x.bg), aria: 'הסרת ' + x.title, remove: () => this.setState({ removed: removed.concat([x.id]) }) }));
-    const mode = st.mode || 'mail';
+    const mode = st.mode || 'meet';
     const modes = [
-      { id: 'mail', label: 'רק במייל', note: 'דפי מוצר והשוואה. בלי שיחות.' },
-      { id: 'wa', label: 'בוואטסאפ', note: 'הודעה קצרה עם הקבצים' },
-      { id: 'call', label: 'פגישת ייעוץ של 15 דקות', note: 'עם מומחה, בזמן שתבחרו' }
+      { id: 'meet', label: 'פגישת ייעוץ של 30 דקות' },
+      { id: 'call', label: 'תחזרו אליי לשיחה של כמה דקות' },
+      { id: 'mail', label: 'מייל מקדים' }
     ].map((m) => {
       const on = m.id === mode;
       return {
@@ -137,17 +141,17 @@ class Component extends DCLogic {
     });
     const n = list.length;
     const nText = n === 1 ? 'פתרון אחד' : n + ' פתרונות';
-    const modeText = { mail: 'במייל', wa: 'בוואטסאפ', call: 'בפגישת ייעוץ' }[mode];
+    const modeText = { meet: 'לתיאום פגישת ייעוץ', call: 'לשיחה קצרה', mail: 'במייל מקדים' }[mode];
     return {
       items, modes,
       countLine: nText,
       notSent: !st.sent, sent: !!st.sent,
       send: () => this.setState({ sent: true }),
-      doneLine: nText + ' בדרך אליכם ' + modeText + '.',
+      doneLine: mode === 'mail' ? 'מייל מקדים על ' + nText + ' בדרך אליכם.' : 'נחזור אליכם ' + modeText + ' על ' + nText + '.',
       doneBoxes: list.map((x, k) => boxCss(x.bg, k)),
       steps: [
-        { t: 'דפי מוצר והשוואה', d: 'עוד היום, במייל' },
-        { t: mode === 'mail' ? 'שיחה' : 'יצירת קשר', d: mode === 'mail' ? 'רק אם תבקשו' : modeText + ', ממומחה' },
+        { t: 'מייל מקדים', d: 'עוד היום' },
+        { t: mode === 'meet' ? 'פגישת ייעוץ' : (mode === 'call' ? 'שיחה קצרה' : 'שיחה'), d: mode === 'mail' ? 'רק אם תבקשו' : 'בזמן שנוח לכם' },
         { t: 'ההחלטה', d: 'שלכם. בלי לחץ.' }
       ]
     };
