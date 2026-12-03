@@ -13,6 +13,7 @@ body{margin:0;background:#EEF0F3}
 a{color:#111318}a:hover{color:#5B2EFF}
 button,input{font-family:inherit}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+@media (max-width: 600px){.bento{grid-template-columns:repeat(2,minmax(0,1fr)) !important;grid-template-rows:none !important}.bento>button{grid-column:span 1 !important;grid-row:span 1 !important;min-height:104px}.bento>button:first-child,.bento>button:last-child{grid-column:span 2 !important}}
 @keyframes beam{0%{top:4%}50%{top:90%}100%{top:4%}}
 @media (prefers-reduced-motion: reduce){.beam{animation:none !important}}
 </style>
@@ -49,23 +50,18 @@ button,input{font-family:inherit}
 </div>
 
 <div style="flex: 1 1 560px; min-width: 0; background: #FFFFFF; border-radius: 28px; padding: 26px 22px 18px; box-shadow: 0 24px 50px rgba(17,19,24,0.10)" role="group" aria-label="8 עולמות">
-<div style="display: flex; flex-direction: column; gap: 30px">
-<sc-for list="{{rows}}" as="row" hint-placeholder-count="2">
-<div style="display: flex; flex-direction: column">
-<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: end; padding: 0 8px">
-<sc-for list="{{row.boxes}}" as="b" hint-placeholder-count="4">
-<button type="button" onClick="{{b.pick}}" aria-label="{{b.aria}}" style="{{b.wrap}}">
-<span aria-hidden="true" style="{{b.top}}"></span>
-<span style="{{b.face}}">
-<span style="font-family: 'Archivo Black', sans-serif; font-size: clamp(15px, 1.6vw, 21px); direction: ltr; letter-spacing: -0.5px">{{b.code}}</span>
-<span style="font-size: 13px; font-weight: 800; line-height: 1.15">{{b.name}}</span>
-<span aria-hidden="true" style="{{b.barcode}}"></span>
+<div class="bento" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(108px, 1fr)); gap: 10px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="8">
+<button type="button" onClick="{{t.pick}}" aria-label="{{t.aria}}" style="{{t.style}}">
+<span style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%">
+<span style="font-family: 'Archivo Black', sans-serif; font-size: {{t.codeSize}}; direction: ltr; letter-spacing: -0.5px; line-height: 1">{{t.code}}</span>
+<span style="{{t.dot}}"></span>
+</span>
+<span style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: right">
+<span style="font-size: {{t.nameSize}}; font-weight: 800; line-height: 1.15">{{t.name}}</span>
+<span style="font-size: 12px; font-weight: 600; opacity: 0.8">{{t.count}} פתרונות</span>
 </span>
 </button>
-</sc-for>
-</div>
-<div aria-hidden="true" style="height: 6px; border-radius: 3px; background: #C9CDD6; box-shadow: 0 10px 22px rgba(17,19,24,0.14)"></div>
-</div>
 </sc-for>
 </div>
 <span style="display: block; margin-top: 18px; font-size: 13px; color: #5A5E6A">לוחצים על עולם כדי לראות את הפתרונות שבו</span>
@@ -244,19 +240,21 @@ class Component extends DCLogic {
       this.setState({ cart: c.indexOf(id) >= 0 ? c.filter((x) => x !== id) : c.concat([id]) });
     };
     const lighten = (hex) => hex === '#111318' ? '#3A3D46' : hex + 'CC';
-    const boxes = D.map((w, i) => {
+    const spans = ['grid-column: span 2; grid-row: span 2', 'grid-column: span 1', 'grid-column: span 1', 'grid-column: span 2', 'grid-column: span 1; grid-row: span 2', 'grid-column: span 1', 'grid-column: span 1', 'grid-column: span 1'];
+    const counts = [14, 9, 11, 8, 10, 7, 6, 8];
+    const tiles = D.map((w, i) => {
       const on = i === sel;
+      const big = i === 0 || i === 3 || i === 4;
       return {
-        code: w.code, name: w.name,
+        code: w.code, name: w.name, count: counts[i],
         aria: 'עולם ' + w.name,
+        codeSize: i === 0 ? 'clamp(26px, 3vw, 40px)' : (big ? '22px' : '17px'),
+        nameSize: i === 0 ? '18px' : '14px',
         pick: () => this.setState({ sel: i }),
-        wrap: 'position: relative; border: none; padding: 0; background: transparent; cursor: pointer; text-align: right; color: ' + w.fg + '; transform: translateY(' + (on ? '-10px' : '0') + '); transition: transform .25s',
-        top: 'position: absolute; top: -12px; right: 0; left: 0; height: 12px; background: ' + lighten(w.bg) + '; clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%)',
-        face: 'display: flex; flex-direction: column; justify-content: space-between; gap: 6px; height: ' + w.h + 'px; box-sizing: border-box; padding: 10px; border-radius: 12px 12px 4px 4px; box-shadow: 0 14px 24px rgba(17,19,24,0.14); background: ' + w.bg + '; outline: ' + (on ? '3px solid #111318' : 'none') + '; outline-offset: 3px',
-        barcode: 'height: 18px; width: 70%; align-self: flex-start; background: repeating-linear-gradient(90deg, ' + w.fg + ' 0 2px, transparent 2px 4px, ' + w.fg + ' 4px 5px, transparent 5px 8px)'
+        style: spans[i] + '; position: relative; border: none; border-radius: 18px; padding: 14px; background: ' + w.bg + '; color: ' + w.fg + '; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; cursor: pointer; text-align: right; transition: transform .2s, box-shadow .2s; ' + (on ? 'transform: translateY(-4px); box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px #111318, 0 18px 30px rgba(17,19,24,0.22)' : 'box-shadow: 0 8px 18px rgba(17,19,24,0.10)'),
+        dot: 'width: 12px; height: 12px; border-radius: 50%; border: 2px solid ' + w.fg + '; background: ' + (on ? w.fg : 'transparent')
       };
     });
-    const rows = [{ boxes: boxes.slice(0, 4) }, { boxes: boxes.slice(4, 8) }];
     const aisles = D.map((w, i) => ({
       num: w.code, name: w.name,
       style: 'flex: 0 0 auto; min-height: 56px; padding: 6px 16px; border-radius: 14px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; cursor: pointer; ' + (i === sel ? 'background: ' + w.bg + '; color: ' + w.fg + '; border: 2px solid #111318' : 'background: #FFFFFF; color: #111318; border: 2px solid #D9DCE3'),
@@ -295,7 +293,7 @@ class Component extends DCLogic {
     const n = inCart.length;
     const cartDots = inCart.slice(0, 5).map((id, k) => 'width: 30px; height: 36px; border-radius: 4px; border: 2px solid #FFFFFF; margin-left: ' + (k ? '-10px' : '0') + '; background: ' + byId[id].bg);
     return {
-      rows, aisles, products, cartDots,
+      tiles, aisles, products, cartDots,
       current: { num: cur.code, name: cur.name },
       count: n,
       cartBadge: 'min-width: 26px; height: 26px; border-radius: 999px; background: #5B2EFF; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; animation: bump .4s',
