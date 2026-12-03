@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Market.IT – אולם התצוגה</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;600;700&amp;family=Assistant:wght@300;400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0D10}
+a{color:#F2F2F5}a:hover{color:#B9A8FF}
+button{font-family:inherit}
+</style>
+
+<style>body{}</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+
+<div dir="rtl" style="min-height: 100vh; box-sizing: border-box; background: #0C0D10; color: #F2F2F5; font-family: Assistant, system-ui, sans-serif">
+
+<header style="max-width: 1320px; margin: 0 auto; padding: 22px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+<span style="font-family: Sora, sans-serif; font-weight: 600; font-size: 26px; letter-spacing: -0.5px; direction: ltr; display: flex; align-items: baseline">Market<span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #7B5CFF; margin: 0 4px"></span>IT</span>
+<nav style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center" aria-label="ניווט">
+<a href="#rooms" style="min-height: 44px; display: flex; align-items: center; padding: 0 14px; text-decoration: none; font-size: 16px; color: #C9CBD2">האולמות</a>
+<a href="#how" style="min-height: 44px; display: flex; align-items: center; padding: 0 14px; text-decoration: none; font-size: 16px; color: #C9CBD2">איך זה עובד</a>
+<a href="request.html" style="min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 18px; border-radius: 999px; border: 1px solid #3A3D46; text-decoration: none; font-weight: 700; font-size: 16px">הבחירה שלי <span style="min-width: 24px; height: 24px; border-radius: 999px; background: #7B5CFF; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px">{{count}}</span></a>
+</nav>
+</header>
+
+<section style="max-width: 1320px; margin: 0 auto; padding: 40px 28px 10px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px">
+<span style="font-size: 14px; letter-spacing: 0.5px; color: #A4A8B3">אולם התצוגה של פתרונות ה-IT · כ-30 ספקים</span>
+<h1 style="margin: 0; font-weight: 300; font-size: clamp(44px, 6vw, 88px); line-height: 1; letter-spacing: -1.5px; max-width: 980px">כל מה שהארגון שלך צריך.<br><b style="font-weight: 800">במקום אחד, בשקט.</b></h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: #C9CBD2; max-width: 600px">מסתובבים בין 8 אולמות, בוחנים כל פתרון מקרוב, ובוחרים מה מעניין. מידע מקבלים רק על מה שבחרתם, ורק איך שתרצו.</p>
+</section>
+
+<section id="rooms" aria-label="8 אולמות" style="max-width: 1320px; margin: 0 auto; padding: 34px 28px 8px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px">
+<sc-for list="{{rooms}}" as="r" hint-placeholder-count="8">
+<button type="button" onClick="{{r.pick}}" aria-label="{{r.aria}}" style="{{r.wrap}}">
+<span aria-hidden="true" style="{{r.light}}"></span>
+<span aria-hidden="true" style="{{r.cube}}"><span style="font-family: Sora, sans-serif; font-weight: 700; font-size: 15px; direction: ltr; letter-spacing: 0.3px">{{r.code}}</span></span>
+<span aria-hidden="true" style="{{r.plinth}}"></span>
+<span style="position: relative; font-size: 16px; font-weight: 700">{{r.name}}</span>
+<span style="position: relative; font-size: 13px; color: #A4A8B3">{{r.count}} פתרונות</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section style="max-width: 1320px; margin: 0 auto; padding: 46px 28px 150px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 1px solid #262931; padding-bottom: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: Sora, sans-serif; font-size: 13px; color: #B9A8FF; direction: ltr; text-align: right; letter-spacing: 1px">{{current.code}}</span>
+<h2 style="margin: 0; font-size: clamp(32px, 3.6vw, 48px); font-weight: 300; line-height: 1">אולם <b style="font-weight: 800">{{current.name}}</b></h2>
+</div>
+<span style="font-size: 15px; color: #A4A8B3">בלי מחירים ובלי התחייבות. רק מה שצריך לדעת.</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px">
+<sc-for list="{{products}}" as="p" hint-placeholder-count="3">
+<article style="{{p.card}}">
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #A4A8B3"><span>שותף: [שם הלקוח]</span><span style="font-family: Sora, sans-serif; direction: ltr">{{p.code}}</span></div>
+<b style="font-size: 25px; font-weight: 700; line-height: 1.15">{{p.title}}</b>
+<span style="font-size: 16px; line-height: 1.55; color: #C9CBD2">{{p.desc}}</span>
+<div style="display: flex; flex-direction: column; border-top: 1px solid #262931">
+<sc-for list="{{p.spec}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #262931; font-size: 15px"><span style="color: #A4A8B3">{{r.k}}</span><span style="font-weight: 600">{{r.v}}</span></div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 18px; font-size: 14px">
+<a href="#" style="min-height: 44px; display: flex; align-items: center; color: #C9CBD2">דף מוצר</a>
+<a href="#" style="min-height: 44px; display: flex; align-items: center; color: #C9CBD2">השוואה</a>
+</div>
+<button type="button" onClick="{{p.toggle}}" style="{{p.btn}}">{{p.btnLabel}}</button>
+</article>
+</sc-for>
+</div>
+<span style="font-size: 13px; color: #8E929C">פתרונות ופרטים לדוגמה בלבד</span>
+</section>
+
+<section id="how" style="background: #F2F2F5; color: #0C0D10; padding: 54px 28px 150px">
+<div style="max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-family: Sora, sans-serif; font-weight: 300; font-size: 54px; line-height: 1; color: #7B5CFF; direction: ltr; text-align: right">01</span><b style="font-size: 26px; font-weight: 800">מסתובבים</b><span style="font-size: 17px; color: #3A3D46; line-height: 1.5">8 אולמות, כל הפתרונות של השותפים שלנו, מסודרים לפי צורך.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-family: Sora, sans-serif; font-weight: 300; font-size: 54px; line-height: 1; color: #7B5CFF; direction: ltr; text-align: right">02</span><b style="font-size: 26px; font-weight: 800">בוחרים</b><span style="font-size: 17px; color: #3A3D46; line-height: 1.5">מה שמעניין נכנס לבחירה שלכם. בלי מחירים ובלי לחץ.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-family: Sora, sans-serif; font-weight: 300; font-size: 54px; line-height: 1; color: #7B5CFF; direction: ltr; text-align: right">03</span><b style="font-size: 26px; font-weight: 800">מקבלים מידע</b><span style="font-size: 17px; color: #3A3D46; line-height: 1.5">רק על מה שבחרתם, ורק איך שתרצו: מייל, וואטסאפ או פגישת ייעוץ.</span></div>
+</div>
+</section>
+
+<div style="position: sticky; bottom: 18px; padding: 0 16px; margin-top: -120px; z-index: 5">
+<div style="max-width: 760px; margin: 0 auto; background: rgba(21,23,28,0.96); border: 1px solid #3A3D46; border-radius: 22px; padding: 12px 12px 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 24px 50px rgba(0,0,0,0.45)">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<b style="font-size: 16px; color: #F2F2F5">{{trayLine}}</b>
+<span style="font-size: 13px; color: #A4A8B3">{{trayNames}}</span>
+</div>
+<a href="request.html" style="min-height: 50px; display: flex; align-items: center; padding: 0 22px; border-radius: 14px; background: #7B5CFF; color: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 700">לבקשת מידע</a>
+</div>
+</div>
+</div>
+</template>
+<script src="dc-runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const sel = st.sel ?? 0;
+    const start = ['sec-1', 'net-1', 'bkp-3'];
+    const picked = st.picked || start;
+    const D = [
+      { code: 'SEC', name: 'סייבר ואבטחה', count: 14, sols: [
+        ['הגנה על תחנות קצה (EDR)', 'מזהה ועוצר תקיפות וכופרה על מחשבים ושרתים, בזמן אמת.', [['מתאים ל', '50–5,000 עובדים'], ['זמן הטמעה', 'כשבועיים'], ['סביבה', 'ענן או מקומי']]],
+        ['מוקד ניטור סייבר 24/7', 'צוות שמנטר את הארגון מסביב לשעון ומטפל באירועים.', [['מתאים ל', 'ארגון בלי צוות סייבר'], ['זמן הטמעה', 'כחודש'], ['מודל', 'שירות חודשי']]],
+        ['ניהול זהויות והרשאות', 'כניסה אחת לכל המערכות, אימות דו-שלבי ובקרה על הרשאות.', [['מתאים ל', '100+ עובדים'], ['זמן הטמעה', '2–4 שבועות'], ['סביבה', 'ענן']]]
+      ] },
+      { code: 'CLOUD', name: 'ענן', count: 9, sols: [
+        ['מעבר לענן מנוהל', 'תכנון, העברה וניהול שוטף לענן, בלי להשבית את העבודה.', [['מתאים ל', 'Azure / AWS'], ['זמן הטמעה', 'הדרגתי'], ['מודל', 'פרויקט + חודשי']]],
+        ['ניהול עלויות ענן', 'מוצאים איפה משלמים יותר מדי על הענן, ומורידים את החשבון.', [['מתאים ל', 'חשבון ענן קיים'], ['זמן הטמעה', 'שבוע'], ['מודל', 'חודשי']]],
+        ['ענן פרטי מאובטח', 'סביבת ענן ייעודית לארגון, עם שליטה מלאה על המידע.', [['מתאים ל', 'מידע רגיש'], ['זמן הטמעה', 'כחודש'], ['מודל', 'חודשי']]]
+      ] },
+      { code: 'INFRA', name: 'תשתיות', count: 11, sols: [
+        ['שרתים ואחסון', 'שרתים ומערכות אחסון לפי הצורך, כולל התקנה ותחזוקה.', [['מתאים ל', 'שדרוג תשתית'], ['זמן הטמעה', '2–6 שבועות'], ['מודל', 'רכישה או ליסינג']]],
+        ['וירטואליזציה', 'מריצים הרבה שרתים על פחות חומרה, וניהול ממקום אחד.', [['מתאים ל', 'חיסכון בחומרה'], ['זמן הטמעה', '2–4 שבועות'], ['מודל', 'פרויקט']]],
+        ['דאטה סנטר מנוהל', 'השרתים בחוות שרתים מאובטחת, ומישהו אחר דואג להם.', [['מתאים ל', 'בלי חדר שרתים'], ['זמן הטמעה', 'כחודש'], ['מודל', 'חודשי']]]
+      ] },
+      { code: 'END', name: 'ציוד קצה', count: 8, sols: [
+        ['מחשבים בליסינג', 'מחשבים לכל העובדים בתשלום חודשי, כולל החלפה ותמיכה.', [['מתאים ל', '20+ עובדים'], ['אספקה', 'כשבועיים'], ['מודל', 'חודשי']]],
+        ['הדפסה מנוהלת', 'מדפסות, טונרים ותיקונים בחבילה אחת, עם בקרה על הוצאות.', [['מתאים ל', 'כמה סניפים'], ['אספקה', 'שבוע'], ['מודל', 'חודשי']]],
+        ['ניהול מכשירים ניידים', 'שליטה ואבטחה על הטלפונים של העובדים, גם מרחוק.', [['מתאים ל', 'עבודה מרחוק'], ['זמן הטמעה', 'שבוע'], ['מודל', 'לפי מכשיר']]]
+      ] },
+      { code: 'NET', name: 'תקשורת ורשתות', count: 10, sols: [
+        ['SD-WAN לסניפים', 'חיבור מהיר ויציב בין כל הסניפים, מנוהל ממסך אחד.', [['מתאים ל', '2+ סניפים'], ['זמן הטמעה', '2–3 שבועות'], ['מודל', 'חודשי']]],
+        ['Wi-Fi ארגוני', 'רשת אלחוטית יציבה ומאובטחת לכל המשרד.', [['מתאים ל', 'משרדים גדולים'], ['זמן הטמעה', 'שבוע'], ['מודל', 'רכישה']]],
+        ['חומת אש מנוהלת', 'הגנה על הכניסה לרשת, עם צוות שמעדכן ומנטר.', [['מתאים ל', 'כל גודל'], ['זמן הטמעה', 'שבוע'], ['מודל', 'חודשי']]]
+      ] },
+      { code: 'BKP', name: 'גיבוי', count: 7, sols: [
+        ['גיבוי לענן', 'גיבוי אוטומטי של כל המידע לענן, עם שחזור מהיר.', [['מתאים ל', 'כל גודל'], ['זמן הטמעה', 'ימים'], ['מודל', 'לפי נפח']]],
+        ['התאוששות מאסון (DR)', 'אם משהו קורס, הארגון ממשיך לעבוד מאתר גיבוי.', [['מתאים ל', 'מערכות קריטיות'], ['זמן הטמעה', 'כחודש'], ['מודל', 'חודשי']]],
+        ['גיבוי Microsoft 365', 'גיבוי למיילים, OneDrive ו-Teams, שמיקרוסופט לא מגבה.', [['מתאים ל', 'Microsoft 365'], ['זמן הטמעה', 'יום'], ['מודל', 'לפי משתמש']]]
+      ] },
+      { code: 'LIC', name: 'רישוי ותוכנה', count: 6, sols: [
+        ['רישוי Microsoft', 'בוחרים את חבילת הרישוי הנכונה, ולא משלמים על מה שלא צריך.', [['מתאים ל', 'Microsoft 365'], ['זמן הטמעה', 'ימים'], ['מודל', 'לפי משתמש']]],
+        ['ניהול נכסי תוכנה', 'יודעים בדיוק אילו תוכנות יש, למי, וכמה זה עולה.', [['מתאים ל', '100+ עובדים'], ['זמן הטמעה', 'שבועיים'], ['מודל', 'שירות']]],
+        ['Adobe לארגונים', 'רישוי וניהול מרוכז לתוכנות של Adobe.', [['מתאים ל', 'צוותי עיצוב'], ['זמן הטמעה', 'ימים'], ['מודל', 'לפי משתמש']]]
+      ] },
+      { code: 'AI', name: 'AI ואוטומציה', count: 8, sols: [
+        ['סוכן AI לשירות לקוחות', 'עונה ללקוחות 24/7 בצ׳אט ובוואטסאפ, ומעביר לנציג כשצריך.', [['מתאים ל', 'מוקד שירות'], ['זמן הטמעה', '2–4 שבועות'], ['מודל', 'חודשי']]],
+        ['אוטומציה לתהליכים', 'רובוטי תוכנה שעושים עבודה ידנית חוזרת במקום העובדים.', [['מתאים ל', 'תהליכים ידניים'], ['זמן הטמעה', 'לפי תהליך'], ['מודל', 'פרויקט']]],
+        ['Copilot בארגון', 'הטמעה מסודרת של Copilot, כולל אבטחה והדרכה.', [['מתאים ל', 'Microsoft 365'], ['זמן הטמעה', 'שבועיים'], ['מודל', 'לפי משתמש']]]
+      ] }
+    ];
+    const toggle = (id) => {
+      const c = (this.state && this.state.picked) || start;
+      this.setState({ picked: c.indexOf(id) >= 0 ? c.filter((x) => x !== id) : c.concat([id]) });
+    };
+    const rooms = D.map((w, i) => {
+      const on = i === sel;
+      return {
+        code: w.code, name: w.name, count: w.count,
+        aria: 'אולם ' + w.name + ', ' + w.count + ' פתרונות',
+        pick: () => this.setState({ sel: i }),
+        wrap: 'position: relative; min-height: 220px; padding: 0 8px 16px; border-radius: 22px; border: 1px solid ' + (on ? '#7B5CFF' : '#262931') + '; background: ' + (on ? '#15171C' : 'transparent') + '; color: #F2F2F5; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; cursor: pointer; overflow: hidden; transition: border-color .3s, background .3s',
+        light: 'position: absolute; top: 0; left: 50%; width: 160%; height: 100%; transform: translateX(-50%); background: radial-gradient(ellipse 40% 60% at 50% 0%, ' + (on ? 'rgba(123,92,255,0.45)' : 'rgba(255,255,255,0.07)') + ', transparent 70%); transition: background .4s',
+        cube: 'position: relative; width: 78px; height: 78px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; color: ' + (on ? '#FFFFFF' : '#E3E4E8') + '; background: ' + (on ? 'linear-gradient(160deg, #9C85FF, #5B3CE0)' : 'linear-gradient(160deg, #2A2D35, #17191E)') + '; border: 1px solid ' + (on ? '#B9A8FF' : '#3A3D46') + '; box-shadow: 0 18px 30px rgba(0,0,0,0.5)' + (on ? ', 0 0 40px rgba(123,92,255,0.45)' : '') + '; transform: translateY(' + (on ? '-8px' : '0') + '); transition: transform .35s',
+        plinth: 'position: relative; width: 96px; height: 10px; border-radius: 50%; margin-bottom: 12px; background: ' + (on ? 'rgba(123,92,255,0.55)' : 'rgba(255,255,255,0.10)')
+      };
+    });
+    const cur = D[sel];
+    const products = cur.sols.map((s, j) => {
+      const id = cur.code.toLowerCase() + '-' + (j + 1);
+      const on = picked.indexOf(id) >= 0;
+      return {
+        code: cur.code, title: s[0], desc: s[1],
+        spec: s[2].map((r) => ({ k: r[0], v: r[1] })),
+        card: 'background: #15171C; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 14px; border: 1px solid ' + (on ? '#7B5CFF' : '#262931') + '; box-shadow: ' + (on ? '0 0 0 1px #7B5CFF, 0 20px 50px rgba(123,92,255,0.18)' : 'none'),
+        btn: 'margin-top: auto; min-height: 52px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; ' + (on ? 'background: transparent; color: #B9A8FF; border: 1px solid #7B5CFF' : 'background: #F2F2F5; color: #0C0D10; border: 1px solid #F2F2F5'),
+        btnLabel: on ? '✓ בבחירה שלי' : 'הוספה לבחירה שלי',
+        toggle: () => toggle(id)
+      };
+    });
+    const names = {};
+    D.forEach((w) => w.sols.forEach((s, j) => { names[w.code.toLowerCase() + '-' + (j + 1)] = s[0]; }));
+    const list = picked.map((id) => names[id]).filter(Boolean);
+    const n = list.length;
+    return {
+      rooms, products,
+      current: { code: cur.code, name: cur.name },
+      count: n,
+      trayLine: n ? 'בבחירה שלך: ' + (n === 1 ? 'פתרון אחד' : n + ' פתרונות') : 'עוד לא בחרתם פתרונות',
+      trayNames: n ? list.join(' · ') : 'לוחצים "הוספה לבחירה שלי" על מה שמעניין'
+    };
+  }
+}
+
+mountDC(Component, {});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Market.IT – הבחירה שלי</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;600;700&amp;family=Assistant:wght@300;400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F2F2F5}a:hover{color:#B9A8FF}
+button,input{font-family:inherit}
+</style>
+
+<style>body{background:#1B1D22;padding:16px 0 40px}</style>
+</head>
+<body>
+<div id="fit-outer" style="margin:0 auto;overflow:hidden;direction:ltr"><div id="fit" style="width:390px;height:844px;transform-origin:top left"><div id="dc-root"></div></div></div>
+<template id="dc-template">
+
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; overflow-y: auto; background: #0C0D10; color: #F2F2F5; font-family: Assistant, system-ui, sans-serif; display: flex; flex-direction: column; gap: 22px; padding: 14px 18px 30px">
+
+<div style="display: flex; justify-content: space-between; align-items: center">
+<a href="index.html" style="min-height: 44px; display: flex; align-items: center; gap: 6px; text-decoration: none; font-size: 15px; color: #C9CBD2">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+חזרה לאולמות
+</a>
+<span style="font-family: Sora, sans-serif; font-weight: 600; font-size: 17px; direction: ltr; display: flex; align-items: baseline">Market<span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #7B5CFF; margin: 0 3px"></span>IT</span>
+</div>
+
+<sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 38px; font-weight: 300; line-height: 1.05">הבחירה <b style="font-weight: 800">שלך</b></h1>
+<span style="font-size: 16px; color: #A4A8B3">{{subtitle}}</span>
+</div>
+
+<div style="display: flex; flex-direction: column; border-top: 1px solid #262931">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #262931">
+<span style="flex: 0 0 46px; height: 46px; border-radius: 12px; background: linear-gradient(160deg, #2A2D35, #17191E); border: 1px solid #3A3D46; display: flex; align-items: center; justify-content: center; font-family: Sora, sans-serif; font-weight: 700; font-size: 11px; direction: ltr">{{it.code}}</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column"><b style="font-size: 16px; font-weight: 700">{{it.title}}</b><span style="font-size: 13px; color: #A4A8B3">שותף: [שם הלקוח]</span></div>
+<button type="button" onClick="{{it.remove}}" aria-label="{{it.aria}}" style="width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; border: 1px solid #3A3D46; background: transparent; color: #C9CBD2; font-size: 18px; cursor: pointer">×</button>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">איך תרצו לקבל את המידע?</h2>
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+<button type="button" onClick="{{m.pick}}" style="{{m.style}}">
+<span style="display: flex; flex-direction: column; align-items: flex-start; text-align: right"><b style="font-size: 16px; font-weight: 700">{{m.label}}</b><span style="font-size: 13px; color: #A4A8B3">{{m.note}}</span></span>
+<span style="{{m.dot}}"></span>
+</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">לאן לשלוח</h2>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="r-name" style="font-size: 14px; color: #C9CBD2">שם מלא</label><input id="r-name" type="text" autocomplete="name" style="height: 50px; border: none; border-bottom: 1px solid #3A3D46; padding: 0 2px; font-size: 17px; background: transparent; color: #F2F2F5"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="r-mail" style="font-size: 14px; color: #C9CBD2">מייל עבודה</label><input id="r-mail" type="email" autocomplete="email" dir="ltr" style="height: 50px; border: none; border-bottom: 1px solid #3A3D46; padding: 0 2px; font-size: 17px; background: transparent; color: #F2F2F5"></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="r-phone" style="font-size: 14px; color: #C9CBD2">טלפון</label><input id="r-phone" type="tel" autocomplete="tel" dir="ltr" style="height: 50px; border: none; border-bottom: 1px solid #3A3D46; padding: 0 2px; font-size: 17px; background: transparent; color: #F2F2F5"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="r-org" style="font-size: 14px; color: #C9CBD2">ארגון</label><input id="r-org" type="text" autocomplete="organization" style="height: 50px; border: none; border-bottom: 1px solid #3A3D46; padding: 0 2px; font-size: 17px; background: transparent; color: #F2F2F5"></div>
+</div>
+<span style="font-size: 13px; color: #A4A8B3; line-height: 1.5">הפרטים יגיעו למטוב מכירות ולספקים של הפתרונות שבחרתם, רק כדי לשלוח לכם מידע עליהם. בלי רשימות תפוצה.</span>
+<button type="button" onClick="{{send}}" style="min-height: 56px; border-radius: 14px; border: none; background: #7B5CFF; color: #FFFFFF; font-size: 17px; font-weight: 700; cursor: pointer">שליחה</button>
+<span style="font-size: 12px; color: #8E929C; text-align: center">פתרונות ופרטים לדוגמה בלבד</span>
+</div>
+</sc-if>
+
+<sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 20px 0">
+<div style="width: 84px; height: 84px; border-radius: 22px; background: linear-gradient(160deg, #9C85FF, #5B3CE0); box-shadow: 0 0 50px rgba(123,92,255,0.5); display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+</div>
+<h1 style="margin: 0; font-size: 40px; font-weight: 300; line-height: 1.05">תודה.<br><b style="font-weight: 800">{{doneTitle}}</b></h1>
+<div style="display: flex; flex-direction: column; border-top: 1px solid #262931">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #262931; font-size: 15px"><span style="color: #A4A8B3">{{s.t}}</span><b style="font-weight: 600; text-align: left">{{s.d}}</b></div>
+</sc-for>
+</div>
+<a href="index.html" style="min-height: 52px; border-radius: 14px; border: 1px solid #3A3D46; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">להמשיך לסייר באולמות</a>
+</div>
+</sc-if>
+</div>
+</template>
+<script src="dc-runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const all = [
+      { id: 'a', code: 'SEC', title: 'הגנה על תחנות קצה (EDR)' },
+      { id: 'b', code: 'NET', title: 'SD-WAN לסניפים' },
+      { id: 'c', code: 'BKP', title: 'גיבוי Microsoft 365' }
+    ];
+    const removed = st.removed || [];
+    const list = all.filter((x) => removed.indexOf(x.id) < 0);
+    const items = list.map((x) => ({ ...x, aria: 'הסרת ' + x.title, remove: () => this.setState({ removed: removed.concat([x.id]) }) }));
+    const mode = st.mode || 'mail';
+    const modes = [
+      { id: 'mail', label: 'רק במייל', note: 'דפי מוצר והשוואה. בלי שיחות.' },
+      { id: 'wa', label: 'בוואטסאפ', note: 'הודעה קצרה עם הקבצים' },
+      { id: 'meet', label: 'פגישת ייעוץ של 15 דקות', note: 'עם מומחה, בזמן שתבחרו' }
+    ].map((m) => {
+      const on = m.id === mode;
+      return {
+        ...m,
+        style: 'min-height: 66px; border-radius: 16px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; color: #F2F2F5; background: ' + (on ? '#15171C' : 'transparent') + '; border: 1px solid ' + (on ? '#7B5CFF' : '#3A3D46'),
+        dot: 'width: 14px; height: 14px; flex: 0 0 14px; border-radius: 50%; background: ' + (on ? '#7B5CFF' : 'transparent') + '; border: 1px solid ' + (on ? '#B9A8FF' : '#5A5E6A') + '; box-shadow: ' + (on ? '0 0 14px rgba(123,92,255,0.8)' : 'none'),
+        pick: () => this.setState({ mode: m.id })
+      };
+    });
+    const n = list.length;
+    const nText = n === 1 ? 'פתרון אחד' : n + ' פתרונות';
+    const modeText = { mail: 'במייל', wa: 'בוואטסאפ', meet: 'בפגישת ייעוץ' }[mode];
+    return {
+      items, modes,
+      subtitle: n ? nText + '. עוד צעד אחד, ואין התחייבות.' : 'עוד לא בחרתם. חזרו לאולמות.',
+      notSent: !st.sent, sent: !!st.sent,
+      send: () => this.setState({ sent: true }),
+      doneTitle: nText + ' בדרך אליך.',
+      steps: [
+        { t: 'דפי מוצר והשוואה', d: 'עוד היום' },
+        { t: 'איך', d: modeText },
+        { t: 'ההחלטה', d: 'שלך, בלי לחץ' }
+      ]
+    };
+  }
+}
+
+mountDC(Component, {});
+</script>
+<script>
+(function(){var W=390,H=844;function f(){var s=Math.min(1,(document.documentElement.clientWidth-16)/W);var o=document.getElementById('fit-outer');o.style.width=(W*s)+'px';o.style.height=(H*s)+'px';document.getElementById('fit').style.transform='scale('+s+')';}window.addEventListener('resize',f);f();})();
+</script>
+</body>
+</html>
