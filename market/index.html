@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Market.IT – כל פתרונות ה-IT, מקום אחד</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&amp;family=Assistant:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0D0D0D}a:hover{color:#FF3D17}
+button{font-family:inherit}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,61,23,.55)}50%{box-shadow:0 0 0 10px rgba(255,61,23,0)}}
+@media (prefers-reduced-motion: reduce){.pulse{animation:none !important}}
+</style>
+
+<style>body{}</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+
+<div dir="rtl" style="min-height: 100vh; box-sizing: border-box; background: #FFFFFF; color: #0D0D0D; font-family: Assistant, system-ui, sans-serif">
+
+<section style="background: #FF3D17; padding: 22px 24px 48px">
+<div style="max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px">
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px">
+<span style="font-family: Unbounded, sans-serif; font-weight: 900; font-size: 34px; letter-spacing: -1px; direction: ltr; display: flex; align-items: baseline">Market<span style="display: inline-block; width: 12px; height: 12px; background: #FFFFFF; margin: 0 3px"></span><span style="color: #FFFFFF">IT</span></span>
+<nav style="display: flex; flex-wrap: wrap; gap: 8px" aria-label="ניווט">
+<a href="#how" style="min-height: 46px; display: flex; align-items: center; padding: 0 18px; border-radius: 999px; border: 2px solid #0D0D0D; text-decoration: none; font-weight: 700; font-size: 16px">איך זה עובד</a>
+<a href="list.html" style="min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 18px; border-radius: 999px; background: #0D0D0D; color: #FFFFFF; text-decoration: none; font-weight: 800; font-size: 16px">הרשימה שלי <span style="min-width: 26px; height: 26px; border-radius: 999px; background: #FFFFFF; color: #0D0D0D; display: flex; align-items: center; justify-content: center; font-size: 14px">{{count}}</span></a>
+</nav>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: stretch">
+<div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 22px; justify-content: center">
+<h1 style="margin: 0; font-weight: 800; font-size: clamp(40px, 5.2vw, 80px); line-height: 0.95; letter-spacing: -1.5px"><span style="white-space: nowrap">כל פתרונות ה-IT.</span><br><span style="white-space: nowrap">מקום אחד.</span><br><span style="color: #FFFFFF; white-space: nowrap">בלי שיחת מכירה.</span></h1>
+<p style="margin: 0; font-size: 20px; line-height: 1.45; font-weight: 600; max-width: 520px">מסתובבים בין 8 עולמות, מסמנים מה מעניין, ומקבלים מידע רק על מה שבחרתם. איך ומתי שנוח לכם.</p>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 15px; font-weight: 800">מה מעסיק אותך החודש?</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{challenges}}" as="c" hint-placeholder-count="5">
+<button type="button" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="flex: 1 1 560px; min-width: 0; background: #0D0D0D; color: #FFFFFF; border-radius: 30px; padding: 22px; display: flex; flex-direction: column; justify-content: center; gap: 20px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: #FFB49E; direction: ltr">
+<span>MARKET FLOOR · 8 WORLDS</span><span>~30 PARTNERS</span>
+</div>
+<div style="position: relative">
+<svg aria-hidden="true" viewBox="0 0 100 52" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<path d="M12 13 H38 M38 13 H62 M62 13 H88 M12 39 H38 M38 39 H62 M62 39 H88 M12 13 V39 M38 13 L50 26 L62 39 M88 13 V39 M62 13 L50 26 L38 39" fill="none" stroke="#5A2A1C" stroke-width="0.6"></path>
+<circle cx="50" cy="26" r="1.6" fill="#FF3D17"></circle>
+</svg>
+<div style="position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 16px">
+<sc-for list="{{worlds}}" as="w" hint-placeholder-count="8">
+<button type="button" onClick="{{w.pick}}" aria-label="{{w.aria}}" style="{{w.chip}}">
+<span aria-hidden="true" style="{{w.pinsTop}}"></span>
+<span style="font-family: Unbounded, sans-serif; font-weight: 900; font-size: clamp(14px, 1.5vw, 20px); direction: ltr; letter-spacing: -0.5px">{{w.code}}</span>
+<span style="font-size: 14px; font-weight: 700; line-height: 1.15">{{w.name}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; opacity: 0.8">{{w.count}} פתרונות</span>
+<span aria-hidden="true" style="{{w.pinsBottom}}"></span>
+</button>
+</sc-for>
+</div>
+</div>
+<span style="font-size: 13px; color: #D9D9D9">לוחצים על "שבב" ורואים את הפתרונות בעולם הזה</span>
+</div>
+</div>
+</div>
+</section>
+
+<section style="padding: 44px 24px 24px">
+<div style="max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: Unbounded, sans-serif; font-weight: 900; font-size: 15px; color: #FF3D17; direction: ltr; text-align: right">{{current.code}}</span>
+<h2 style="margin: 0; font-size: clamp(32px, 4vw, 52px); font-weight: 800; line-height: 1">{{current.name}}</h2>
+</div>
+<span style="font-size: 15px; font-weight: 600; color: #4A4A4A">לוחצים <b style="color: #0D0D0D">+ לרשימה</b> על מה שמעניין. אין התחייבות.</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+<sc-for list="{{solutions}}" as="s" hint-placeholder-count="3">
+<article style="{{s.card}}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; background: #0D0D0D; color: #FFFFFF; border-radius: 6px; padding: 3px 8px; direction: ltr">{{s.code}}</span>
+<span style="font-size: 13px; font-weight: 600; color: #4A4A4A">שותף: [שם הלקוח]</span>
+</div>
+<b style="font-size: 23px; font-weight: 800; line-height: 1.15">{{s.title}}</b>
+<span style="font-size: 16px; line-height: 1.45; color: #2A2A2A">{{s.desc}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{s.fit}}" as="f" hint-placeholder-count="2">
+<span style="font-size: 13px; font-weight: 700; background: #FFE6DE; color: #8A1E05; border-radius: 999px; padding: 4px 10px">{{f}}</span>
+</sc-for>
+</div>
+<div style="display: flex; gap: 16px; font-size: 14px; font-weight: 700">
+<a href="#" style="min-height: 44px; display: flex; align-items: center; gap: 6px">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6"></path></svg>דף מוצר</a>
+<a href="#" style="min-height: 44px; display: flex; align-items: center; gap: 6px">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path></svg>השוואה</a>
+</div>
+<button type="button" onClick="{{s.toggle}}" style="{{s.btn}}">{{s.btnLabel}}</button>
+</article>
+</sc-for>
+</div>
+<span style="font-size: 13px; color: #4A4A4A">פתרונות, מספרים ותיאורים לדוגמה בלבד</span>
+</div>
+</section>
+
+<section id="how" style="padding: 36px 24px 44px">
+<div style="max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 8px; border-top: 6px solid #0D0D0D; padding-top: 14px"><span style="font-family: Unbounded, sans-serif; font-weight: 900; font-size: 44px; color: #FF3D17; line-height: 1; direction: ltr; text-align: right">01</span><b style="font-size: 26px; font-weight: 800">מסתובבים</b><span style="font-size: 16px; color: #2A2A2A">8 עולמות, כל הפתרונות של השותפים שלנו, מסודרים לפי מה שאתם צריכים.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; border-top: 6px solid #FF3D17; padding-top: 14px"><span style="font-family: Unbounded, sans-serif; font-weight: 900; font-size: 44px; color: #FF3D17; line-height: 1; direction: ltr; text-align: right">02</span><b style="font-size: 26px; font-weight: 800">מסמנים</b><span style="font-size: 16px; color: #2A2A2A">כל פתרון שמעניין נכנס לרשימה שלכם. אפשר להשוות ולהוריד דפי מוצר.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; border-top: 6px solid #0D0D0D; padding-top: 14px"><span style="font-family: Unbounded, sans-serif; font-weight: 900; font-size: 44px; color: #FF3D17; line-height: 1; direction: ltr; text-align: right">03</span><b style="font-size: 26px; font-weight: 800">מקבלים מידע</b><span style="font-size: 16px; color: #2A2A2A">רק על מה שבחרתם, ורק בדרך שבחרתם: מייל, וואטסאפ או שיחה קצרה.</span></div>
+</div>
+</section>
+
+<section style="background: #0D0D0D; color: #FFFFFF; padding: 34px 24px 120px">
+<div style="max-width: 1320px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 14px 34px; font-size: 22px; font-weight: 800">
+<span>אין שיחות שלא ביקשתם.</span><span style="color: #FF3D17">אתם בוחרים איך ומתי.</span><span>הפתרונות מוצגים בשיתוף הספקים.</span>
+</div>
+</section>
+
+<div style="position: sticky; bottom: 16px; padding: 0 16px; margin-top: -96px; z-index: 5">
+<div style="max-width: 1100px; margin: 0 auto; background: #0D0D0D; color: #FFFFFF; border-radius: 24px; padding: 12px 12px 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 18px 40px rgba(13,13,13,0.35); border: 2px solid #FF3D17">
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0">
+<span class="pulse" style="width: 46px; height: 46px; border-radius: 14px; background: #FF3D17; display: flex; align-items: center; justify-content: center; font-family: Unbounded, sans-serif; font-weight: 900; font-size: 20px; animation: pulse 2s ease-in-out infinite">{{count}}</span>
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<b style="font-size: 17px">הרשימה שלי</b>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{pickedList}}" as="p" hint-placeholder-count="2">
+<span style="font-size: 13px; font-weight: 700; background: #2A2A2A; border-radius: 999px; padding: 3px 10px">{{p}}</span>
+</sc-for>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; color: #D9D9D9">עוד לא סימנתם פתרונות</span>
+</sc-if>
+</div>
+</div>
+</div>
+<a href="list.html" style="min-height: 52px; display: flex; align-items: center; padding: 0 22px; border-radius: 16px; background: #FFFFFF; color: #0D0D0D; text-decoration: none; font-size: 17px; font-weight: 800">{{cta}}</a>
+</div>
+</div>
+</div>
+</template>
+<script src="dc-runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const sel = st.sel ?? 0;
+    const picked = st.picked || ['sec-1', 'net-1', 'bkp-3'];
+    const ch = st.ch ?? -1;
+    const data = [
+      { code: 'SEC', name: 'סייבר ואבטחה', count: 14, sols: [
+        { t: 'הגנה על תחנות קצה (EDR)', d: 'מזהה ועוצר תקיפות על מחשבים ושרתים, כולל כופרה, בזמן אמת.', fit: ['50–5,000 עובדים', 'ענן או מקומי'] },
+        { t: 'מוקד ניטור סייבר 24/7 (SOC)', d: 'צוות שמנטר את הארגון מסביב לשעון ומטפל באירועים במקומכם.', fit: ['בלי צוות סייבר פנימי', 'רגולציה'] },
+        { t: 'ניהול זהויות והרשאות', d: 'כניסה אחת לכל המערכות, אימות דו-שלבי ובקרה על מי רואה מה.', fit: ['עבודה מרחוק', '100+ עובדים'] }
+      ] },
+      { code: 'CLOUD', name: 'ענן', count: 9, sols: [
+        { t: 'מעבר לענן מנוהל', d: 'תכנון, העברה וניהול שוטף של השרתים לענן, בלי להשבית את העבודה.', fit: ['Azure / AWS', 'מעבר הדרגתי'] },
+        { t: 'ניהול עלויות ענן (FinOps)', d: 'מוצאים איפה משלמים יותר מדי על הענן ומורידים את החשבון.', fit: ['חשבון ענן קיים'] },
+        { t: 'ענן פרטי מאובטח', d: 'סביבת ענן ייעודית לארגון, עם שליטה מלאה על המידע.', fit: ['מידע רגיש', 'רגולציה'] }
+      ] },
+      { code: 'INFRA', name: 'תשתיות ודאטה סנטר', count: 11, sols: [
+        { t: 'שרתים ואחסון', d: 'שרתים ומערכות אחסון לפי הצורך של הארגון, כולל התקנה ותחזוקה.', fit: ['שדרוג תשתית'] },
+        { t: 'וירטואליזציה', d: 'מריצים הרבה שרתים על פחות חומרה, ומנהלים הכול ממקום אחד.', fit: ['חיסכון בחומרה'] },
+        { t: 'דאטה סנטר מנוהל', d: 'השרתים יושבים בחוות שרתים מאובטחת, ומישהו אחר דואג להם.', fit: ['בלי חדר שרתים'] }
+      ] },
+      { code: 'END', name: 'ציוד קצה', count: 8, sols: [
+        { t: 'מחשבים לארגון בליסינג', d: 'מחשבים לכל העובדים בתשלום חודשי, כולל החלפה ותמיכה.', fit: ['20+ עובדים', 'בלי השקעה מראש'] },
+        { t: 'הדפסה מנוהלת', d: 'מדפסות, טונרים ותיקונים בחבילה אחת, עם בקרה על הוצאות.', fit: ['כמה סניפים'] },
+        { t: 'ניהול מכשירים ניידים (MDM)', d: 'שליטה ואבטחה על הטלפונים של העובדים, גם מרחוק.', fit: ['עבודה מרחוק'] }
+      ] },
+      { code: 'NET', name: 'תקשורת ורשתות', count: 10, sols: [
+        { t: 'SD-WAN לסניפים', d: 'חיבור מהיר ויציב בין כל הסניפים, מנוהל ממסך אחד.', fit: ['2+ סניפים'] },
+        { t: 'Wi-Fi ארגוני', d: 'רשת אלחוטית יציבה ומאובטחת לכל המשרד.', fit: ['משרדים גדולים'] },
+        { t: 'חומת אש מנוהלת', d: 'הגנה על הכניסה לרשת, עם צוות שמעדכן ומנטר בשבילכם.', fit: ['כל גודל'] }
+      ] },
+      { code: 'BKP', name: 'גיבוי והתאוששות', count: 7, sols: [
+        { t: 'גיבוי לענן', d: 'גיבוי אוטומטי של כל המידע לענן, עם שחזור מהיר.', fit: ['כל גודל'] },
+        { t: 'התאוששות מאסון (DR)', d: 'אם משהו קורס, הארגון ממשיך לעבוד מאתר גיבוי.', fit: ['מערכות קריטיות'] },
+        { t: 'גיבוי Microsoft 365', d: 'גיבוי למיילים, OneDrive ו-Teams, שמיקרוסופט לא מגבה בשבילכם.', fit: ['Microsoft 365'] }
+      ] },
+      { code: 'LIC', name: 'רישוי ותוכנה', count: 6, sols: [
+        { t: 'רישוי Microsoft', d: 'בוחרים את חבילת הרישוי הנכונה ולא משלמים על מה שלא צריך.', fit: ['Microsoft 365'] },
+        { t: 'ניהול נכסי תוכנה (SAM)', d: 'יודעים בדיוק אילו תוכנות יש, למי, וכמה זה עולה.', fit: ['100+ עובדים'] },
+        { t: 'Adobe לארגונים', d: 'רישוי וניהול מרוכז לתוכנות של Adobe.', fit: ['צוותי עיצוב'] }
+      ] },
+      { code: 'AI', name: 'AI ואוטומציה', count: 8, sols: [
+        { t: 'סוכן AI לשירות לקוחות', d: 'עונה ללקוחות 24/7 בצ׳אט ובוואטסאפ, ומעביר לנציג כשצריך.', fit: ['מוקד שירות'] },
+        { t: 'אוטומציה לתהליכים (RPA)', d: 'רובוטי תוכנה שעושים עבודה ידנית חוזרת במקום העובדים.', fit: ['תהליכים ידניים'] },
+        { t: 'Copilot בארגון', d: 'הטמעה מסודרת של Copilot, כולל אבטחה והדרכה.', fit: ['Microsoft 365'] }
+      ] }
+    ];
+    const togglePick = (id) => {
+      const cur = (this.state && this.state.picked) || ['sec-1', 'net-1', 'bkp-3'];
+      this.setState({ picked: cur.indexOf(id) >= 0 ? cur.filter((x) => x !== id) : cur.concat([id]) });
+    };
+    const chipBase = 'position: relative; min-height: 118px; border-radius: 12px; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; cursor: pointer; transition: transform .15s, background .25s;';
+    const pins = (pos, on) => 'position: absolute; ' + pos + ': -8px; right: 14px; left: 14px; height: 8px; background: repeating-linear-gradient(90deg, ' + (on ? '#FF3D17' : '#8C8C8C') + ' 0 4px, transparent 4px 10px)';
+    const worlds = data.map((w, i) => {
+      const on = i === sel;
+      return {
+        code: w.code, name: w.name, count: w.count,
+        aria: w.name + ', ' + w.count + ' פתרונות',
+        chip: chipBase + (on ? ' background: #FF3D17; color: #FFFFFF; border: 2px solid #FF3D17; box-shadow: 0 0 0 6px rgba(255,61,23,0.28); transform: translateY(-3px)' : ' background: #F2EEEB; color: #0D0D0D; border: 2px solid #F2EEEB'),
+        pinsTop: pins('top', on), pinsBottom: pins('bottom', on),
+        pick: () => this.setState({ sel: i })
+      };
+    });
+    const cur = data[sel];
+    const solutions = cur.sols.map((s, j) => {
+      const id = cur.code.toLowerCase() + '-' + (j + 1);
+      const on = picked.indexOf(id) >= 0;
+      return {
+        title: s.t, desc: s.d, fit: s.fit, code: cur.code,
+        card: 'background: #FFFFFF; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px; border: 3px solid ' + (on ? '#FF3D17' : '#E8E2DE') + '; box-shadow: ' + (on ? '0 12px 30px rgba(255,61,23,0.18)' : 'none'),
+        btn: 'margin-top: auto; min-height: 52px; border-radius: 14px; font-size: 17px; font-weight: 800; cursor: pointer; ' + (on ? 'background: #FF3D17; color: #FFFFFF; border: 2px solid #FF3D17' : 'background: #0D0D0D; color: #FFFFFF; border: 2px solid #0D0D0D'),
+        btnLabel: on ? '✓ ברשימה שלי' : '+ לרשימה',
+        toggle: () => togglePick(id)
+      };
+    });
+    const allById = {};
+    data.forEach((w) => w.sols.forEach((s, j) => { allById[w.code.toLowerCase() + '-' + (j + 1)] = s.t; }));
+    const pickedList = picked.map((id) => allById[id]).filter(Boolean);
+    const chLabels = [
+      { label: 'כופרה', world: 0 }, { label: 'מעבר לענן', world: 1 }, { label: 'עבודה מרחוק', world: 3 },
+      { label: 'עלויות IT גבוהות', world: 6 }, { label: 'עומס על הצוות', world: 7 }, { label: 'גיבוי שלא נבדק', world: 5 }
+    ];
+    const challenges = chLabels.map((c, k) => ({
+      label: c.label,
+      style: 'min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 700; cursor: pointer; ' + (k === ch ? 'background: #0D0D0D; color: #FFFFFF; border: 2px solid #0D0D0D' : 'background: transparent; color: #0D0D0D; border: 2px solid #0D0D0D'),
+      pick: () => this.setState({ ch: k, sel: c.world })
+    }));
+    const n = pickedList.length;
+    return {
+      worlds, solutions, challenges, pickedList,
+      current: { code: cur.code, name: cur.name },
+      count: n,
+      empty: n === 0,
+      cta: n ? 'שלחו לי מידע על ' + (n === 1 ? 'פתרון אחד' : n + ' פתרונות') : 'לרשימה שלי'
+    };
+  }
+}
+
+mountDC(Component, {});
+</script>
+
+</body>
+</html>
