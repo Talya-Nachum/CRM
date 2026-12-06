@@ -290,7 +290,15 @@ function getLeads() {
     if (!row[idIdx]) { row[idIdx] = Utilities.getUuid(); needsWriteBack = true; }
     if (!row[createdIdx]) { row[createdIdx] = now; needsWriteBack = true; }
     if (!row[updatedIdx]) { row[updatedIdx] = now; needsWriteBack = true; }
-    if (!row[statusIdx]) { row[statusIdx] = getDefaultStatus_(); needsWriteBack = true; }
+    if (!row[statusIdx]) {
+      // שורה שנוספה ידנית בגיליון (לא דרך כפתור "הוספת ליד"/webhook) - גם
+      // היא עוברת את אותה בדיקת כפילות כמו addLead(), כדי לכסות בדיוק את
+      // התרחיש שביקשה הלקוחה ("אני מכניסה לידים באקסל... ולא יודעת שכבר קיים").
+      var candidate = rowToLead_(row);
+      row[statusIdx] = isDuplicateLead_(candidate, leads) ? DUPLICATE_LEAD_STATUS : getDefaultStatus_();
+      if (row[statusIdx] === DUPLICATE_LEAD_STATUS) ensureStatusExists_(DUPLICATE_LEAD_STATUS);
+      needsWriteBack = true;
+    }
 
     if (needsWriteBack) {
       sheet.getRange(i + 1, 1, 1, row.length).setValues([row]);

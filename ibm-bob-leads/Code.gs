@@ -390,7 +390,19 @@ function getLeads() {
     if (!row[idIdx]) { row[idIdx] = Utilities.getUuid(); anyWriteBack = true; }
     if (!row[createdIdx]) { row[createdIdx] = now; anyWriteBack = true; }
     if (!row[updatedIdx]) { row[updatedIdx] = now; anyWriteBack = true; }
-    if (!row[statusIdx]) { row[statusIdx] = defaultStatus; anyWriteBack = true; }
+    if (!row[statusIdx]) {
+      // שורה שנוספה ידנית בגיליון (לא דרך כפתור "הוספת ליד"/webhook) - גם
+      // היא עוברת את אותה בדיקת כפילות כמו addLead(), כדי לכסות בדיוק את
+      // התרחיש שביקשה הלקוחה ("אני מכניסה לידים באקסל... ולא יודעת שכבר קיים").
+      var candidateForDup = rowToLead_(row);
+      if (isDuplicateLead_(candidateForDup, leads)) {
+        ensureStatusExists_(DUPLICATE_LEAD_STATUS);
+        row[statusIdx] = DUPLICATE_LEAD_STATUS;
+      } else {
+        row[statusIdx] = defaultStatus;
+      }
+      anyWriteBack = true;
+    }
 
     // שורה שנוספה ידנית בגיליון בד"כ תכתוב בעמודת "סקטור" את השם בעברית
     // (למשל "שוק ההון") ולא את המפתח הפנימי ("capital") שהדשבורד מסנן
