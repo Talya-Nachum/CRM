@@ -25,7 +25,8 @@ body{margin:0;background:#EEF0F3}
 a{color:#111318}a:hover{color:#5B2EFF}
 button,input{font-family:inherit}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
-@media (max-width: 600px){.bento{grid-template-columns:repeat(2,minmax(0,1fr)) !important;grid-template-rows:none !important}.bento>button{grid-column:span 1 !important;grid-row:span 1 !important;min-height:104px}.bento>button:first-child,.bento>button:nth-child(8){grid-column:span 2 !important}.bento>a{grid-column:span 2 !important}}
+@media (min-width: 601px){.aisles{flex-wrap:wrap;overflow:visible !important}}
+@media (max-width: 600px){.bento{grid-template-columns:repeat(2,minmax(0,1fr)) !important;grid-template-rows:none !important}.bento>button{grid-column:span 1 !important;grid-row:span 1 !important;min-height:104px}.bento>button:first-child{grid-column:span 2 !important}}
 @keyframes beam{0%{top:4%}50%{top:90%}100%{top:4%}}
 @media (prefers-reduced-motion: reduce){.beam{animation:none !important}}
 </style>
@@ -59,7 +60,7 @@ button,input{font-family:inherit}
 <div style="padding: 10px 8px; display: flex; flex-direction: column; gap: 10px">
 <b style="font-size: 16px">לא מצאנו את "{{q}}" במרקט</b>
 <span style="font-size: 14px; color: #3A3D46">השאירו פרטים ונמצא את זה בשבילכם.</span>
-<a href="request.html" style="min-height: 46px; border-radius: 12px; background: #5B2EFF; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px">השאירו לנו פרטים</a>
+<button type="button" onClick="{{openAskQ}}" style="min-height: 46px; border-radius: 12px; border: none; cursor: pointer; background: #5B2EFF; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px">השאירו לנו פרטים</button>
 </div>
 </sc-if>
 </div>
@@ -90,19 +91,10 @@ button,input{font-family:inherit}
 </span>
 <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: right">
 <span style="font-size: {{t.nameSize}}; font-weight: 800; line-height: 1.15">{{t.name}}</span>
-<span style="font-size: 12px; font-weight: 600; opacity: 0.8">{{t.count}} פתרונות</span>
+<span style="font-size: 12px; font-weight: 600; opacity: 0.8">{{t.count}}</span>
 </span>
 </button>
 </sc-for>
-<a href="request.html" style="grid-column: span 3; border-radius: 18px; padding: 14px 16px; border: 2px dashed #111318; background: #FFFFFF; color: #111318; text-decoration: none; display: flex; align-items: center; justify-content: space-between; gap: 12px">
-<span style="display: flex; flex-direction: column; gap: 2px">
-<b style="font-size: 17px; font-weight: 900">לא מצאת את מה שחיפשת?</b>
-<span style="font-size: 14px; color: #3A3D46">כתבו לנו מה צריך, ונמצא את זה בשבילכם</span>
-</span>
-<span style="flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; background: #5B2EFF; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
-<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
-</span>
-</a>
 </div>
 <span style="display: block; margin-top: 18px; font-size: 13px; color: #5A5E6A">לוחצים על עולם כדי לראות את הפתרונות שבו</span>
 </div>
@@ -115,13 +107,17 @@ button,input{font-family:inherit}
 </div>
 </section>
 
-<nav aria-label="עולמות" style="max-width: 1320px; margin: 22px auto 0; padding: 0 24px; display: flex; gap: 10px; overflow-x: auto">
+<nav class="aisles" aria-label="עולמות" style="max-width: 1320px; margin: 22px auto 0; padding: 0 24px; display: flex; gap: 10px; overflow-x: auto">
 <sc-for list="{{aisles}}" as="a" hint-placeholder-count="8">
 <button type="button" onClick="{{a.pick}}" style="{{a.style}}">
 <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; opacity: 0.8">{{a.num}}</span>
 <span style="font-size: 15px; font-weight: 800; white-space: nowrap">{{a.name}}</span>
 </button>
 </sc-for>
+<button type="button" onClick="{{openAsk}}" style="flex: 0 0 auto; margin-right: auto; min-height: 56px; padding: 6px 16px; border-radius: 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; background: #FFFFFF; color: #111318; border: 2px dashed #111318">
+<span style="display: flex; flex-direction: column; align-items: flex-start"><span style="font-size: 15px; font-weight: 800; white-space: nowrap">לא מצאת את מה שחיפשת?</span><span style="font-size: 12px; color: #5A5E6A; white-space: nowrap">כתבו לנו, ונמצא בשבילכם</span></span>
+<span style="width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; background: #5B2EFF; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></span>
+</button>
 </nav>
 
 <section style="max-width: 1320px; margin: 0 auto; padding: 26px 24px 40px; display: flex; flex-direction: column; gap: 18px">
@@ -148,10 +144,12 @@ button,input{font-family:inherit}
 </sc-for>
 
 </div>
+<sc-if value="{{p.hasMore}}" hint-placeholder-val="{{ true }}">
 <button type="button" onClick="{{p.more}}" aria-expanded="{{p.openStr}}" style="margin: 0 16px; min-height: 44px; border: none; background: transparent; color: #5B2EFF; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 0">
 <span>{{p.moreLabel}}</span>
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="{{p.chev}}"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
+</sc-if>
 <sc-if value="{{p.open}}" hint-placeholder-val="{{ false }}">
 <div style="{{p.panel}}">
 <b style="font-size: 15px">מה מקבלים</b>
@@ -167,9 +165,35 @@ button,input{font-family:inherit}
 </article>
 </sc-for>
 </div>
-<span style="font-size: 13px; color: #5A5E6A">פתרונות ופרטים לדוגמה בלבד</span>
 </section>
 
+<sc-if value="{{ask}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-labelledby="ask-title" style="position: fixed; inset: 0; z-index: 100; background: rgba(17,19,24,0.55); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div style="width: 100%; max-width: 480px; max-height: calc(100vh - 32px); overflow-y: auto; background: #FFFFFF; border-radius: 24px; padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; text-align: right">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+<h2 id="ask-title" style="margin: 0; font-size: 26px; font-weight: 900; line-height: 1.1">{{askTitle}}</h2>
+<button type="button" onClick="{{closeAsk}}" aria-label="סגירה" style="width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; border: 2px solid #D9DCE3; background: #FFFFFF; color: #111318; font-size: 22px; font-weight: 800; cursor: pointer">×</button>
+</div>
+<sc-if value="{{askOpen}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 15px; color: #3A3D46; line-height: 1.5">כתבו לנו במילים שלכם מה אתם מחפשים ובאיזה עולם, ונחזור אליכם עם הפתרון המתאים.</span>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="ask-text" style="font-size: 14px; font-weight: 700">מה אתם מחפשים?</label><textarea id="ask-text" rows="4" placeholder="למשל: מחפשים גיבוי לשרתים ולמיילים, בערך 200 משתמשים" style="border: 2px solid #D9DCE3; border-radius: 12px; padding: 10px 12px; font-size: 16px; font-family: inherit; color: #111318; resize: vertical; width: 100%; box-sizing: border-box"></textarea></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="ask-name" style="font-size: 14px; font-weight: 700">שם מלא</label><input id="ask-name" type="text" autocomplete="name" style="height: 48px; border: 2px solid #D9DCE3; border-radius: 12px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318; width: 100%; box-sizing: border-box"></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="ask-role" style="font-size: 14px; font-weight: 700">תפקיד</label><input id="ask-role" type="text" autocomplete="organization-title" style="height: 48px; border: 2px solid #D9DCE3; border-radius: 12px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318; width: 100%; box-sizing: border-box"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="ask-org" style="font-size: 14px; font-weight: 700">ארגון</label><input id="ask-org" type="text" autocomplete="organization" style="height: 48px; border: 2px solid #D9DCE3; border-radius: 12px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318; width: 100%; box-sizing: border-box"></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="ask-mail" style="font-size: 14px; font-weight: 700">מייל ארגוני</label><input id="ask-mail" type="email" autocomplete="email" dir="ltr" style="height: 48px; border: 2px solid #D9DCE3; border-radius: 12px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318; width: 100%; box-sizing: border-box"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="ask-phone" style="font-size: 14px; font-weight: 700">טלפון</label><input id="ask-phone" type="tel" autocomplete="tel" dir="ltr" style="height: 48px; border: 2px solid #D9DCE3; border-radius: 12px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318; width: 100%; box-sizing: border-box"></div>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #3A3D46; line-height: 1.45"><input type="checkbox" style="width: 22px; height: 22px; margin: 1px 0 0; flex: 0 0 22px; accent-color: #5B2EFF"><span>אני מסכים/ה שמטוב מכירות תחזור אליי בנוגע לבקשה הזו.</span></label>
+<button type="button" onClick="{{sendAsk}}" style="min-height: 54px; border-radius: 14px; border: none; background: #5B2EFF; color: #FFFFFF; font-size: 17px; font-weight: 800; cursor: pointer">שליחה</button>
+</sc-if>
+<sc-if value="{{askDone}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 16px; color: #3A3D46; line-height: 1.5">{{askDoneLine}}</span>
+<button type="button" onClick="{{closeAsk}}" style="min-height: 52px; border-radius: 14px; border: none; background: #111318; color: #FFFFFF; font-size: 16px; font-weight: 800; cursor: pointer">להמשיך לסייר</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
 <footer style="max-width: 1320px; margin: 0 auto; padding: 10px 24px 150px">
 <div style="background: #FFFFFF; border-radius: 28px; padding: 26px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px; box-shadow: 0 24px 50px rgba(17,19,24,0.08)">
 <div style="display: flex; flex-direction: column; gap: 6px; max-width: 420px">
@@ -219,92 +243,36 @@ class Component extends DCLogic {
       const el = document.getElementById(f);
       if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); this.state.focus = null; }
     }
+    if (this.state && this.state.askFill != null) {
+      const t = document.getElementById('ask-text');
+      if (t) { t.value = this.state.askFill; t.focus(); this.state.askFill = null; }
+    }
   }
   renderVals() {
     const st = this.state || {};
     const sel = st.sel ?? 0;
-    const start = ['sec-1', 'net-1', 'bkp-3'];
+    let start = [];
+    try { start = JSON.parse(localStorage.getItem('mit-cart') || '[]'); } catch (e) { start = []; }
     const cart = st.cart || start;
-    const D = [
-      { code: 'SEC', name: 'סייבר ואבטחה', bg: '#5B2EFF', fg: '#FFFFFF', h: 128, sols: [
-        { t: 'הגנה על תחנות קצה (EDR)', d: 'מזהה ועוצר תקיפות וכופרה על מחשבים ושרתים, בזמן אמת.', s: [['מתאים ל', '50–5,000 עובדים'], ['הטמעה', 'כשבועיים'], ['איפה', 'ענן או מקומי']] },
-        { t: 'מוקד ניטור סייבר 24/7', d: 'צוות שמנטר את הארגון מסביב לשעון ומטפל באירועים.', s: [['מתאים ל', 'בלי צוות סייבר'], ['הטמעה', 'כחודש'], ['מודל', 'שירות חודשי']] },
-        { t: 'ניהול זהויות והרשאות', d: 'כניסה אחת לכל המערכות, אימות דו-שלבי ובקרה על הרשאות.', s: [['מתאים ל', '100+ עובדים'], ['הטמעה', '2–4 שבועות'], ['איפה', 'ענן']] }
-      ] },
-      { code: 'CLOUD', name: 'ענן', bg: '#7FD4FF', fg: '#111318', h: 108, sols: [
-        { t: 'מעבר לענן מנוהל', d: 'תכנון, העברה וניהול שוטף לענן, בלי להשבית את העבודה.', s: [['מתאים ל', 'Azure / AWS'], ['הטמעה', 'הדרגתית'], ['מודל', 'פרויקט + חודשי']] },
-        { t: 'ניהול עלויות ענן', d: 'מוצאים איפה משלמים יותר מדי על הענן, ומורידים את החשבון.', s: [['מתאים ל', 'חשבון ענן קיים'], ['הטמעה', 'שבוע'], ['מודל', 'חודשי']] },
-        { t: 'ענן פרטי מאובטח', d: 'סביבת ענן ייעודית לארגון, עם שליטה מלאה על המידע.', s: [['מתאים ל', 'מידע רגיש'], ['הטמעה', 'כחודש'], ['מודל', 'חודשי']] }
-      ] },
-      { code: 'INFRA', name: 'תשתיות', bg: '#111318', fg: '#FFFFFF', h: 138, sols: [
-        { t: 'שרתים ואחסון', d: 'שרתים ומערכות אחסון לפי הצורך, כולל התקנה ותחזוקה.', s: [['מתאים ל', 'שדרוג תשתית'], ['הטמעה', '2–6 שבועות'], ['מודל', 'רכישה או ליסינג']] },
-        { t: 'וירטואליזציה', d: 'מריצים הרבה שרתים על פחות חומרה, וניהול ממקום אחד.', s: [['מתאים ל', 'חיסכון בחומרה'], ['הטמעה', '2–4 שבועות'], ['מודל', 'פרויקט']] },
-        { t: 'דאטה סנטר מנוהל', d: 'השרתים בחוות שרתים מאובטחת, ומישהו אחר דואג להם.', s: [['מתאים ל', 'בלי חדר שרתים'], ['הטמעה', 'כחודש'], ['מודל', 'חודשי']] }
-      ] },
-      { code: 'END', name: 'ציוד קצה', bg: '#FF8A65', fg: '#111318', h: 96, sols: [
-        { t: 'מחשבים בליסינג', d: 'מחשבים לכל העובדים בתשלום חודשי, כולל החלפה ותמיכה.', s: [['מתאים ל', '20+ עובדים'], ['אספקה', 'כשבועיים'], ['מודל', 'חודשי']] },
-        { t: 'הדפסה מנוהלת', d: 'מדפסות, טונרים ותיקונים בחבילה אחת, עם בקרה על הוצאות.', s: [['מתאים ל', 'כמה סניפים'], ['אספקה', 'שבוע'], ['מודל', 'חודשי']] },
-        { t: 'ניהול מכשירים ניידים', d: 'שליטה ואבטחה על הטלפונים של העובדים, גם מרחוק.', s: [['מתאים ל', 'עבודה מרחוק'], ['הטמעה', 'שבוע'], ['מודל', 'לפי מכשיר']] }
-      ] },
-      { code: 'NET', name: 'תקשורת ורשתות', bg: '#2EE6A8', fg: '#111318', h: 118, sols: [
-        { t: 'SD-WAN לסניפים', d: 'חיבור מהיר ויציב בין כל הסניפים, מנוהל ממסך אחד.', s: [['מתאים ל', '2+ סניפים'], ['הטמעה', '2–3 שבועות'], ['מודל', 'חודשי']] },
-        { t: 'Wi-Fi ארגוני', d: 'רשת אלחוטית יציבה ומאובטחת לכל המשרד.', s: [['מתאים ל', 'משרדים גדולים'], ['הטמעה', 'שבוע'], ['מודל', 'רכישה']] },
-        { t: 'חומת אש מנוהלת', d: 'הגנה על הכניסה לרשת, עם צוות שמעדכן ומנטר.', s: [['מתאים ל', 'כל גודל'], ['הטמעה', 'שבוע'], ['מודל', 'חודשי']] }
-      ] },
-      { code: 'BKP', name: 'גיבוי', bg: '#FFD84D', fg: '#111318', h: 100, sols: [
-        { t: 'גיבוי לענן', d: 'גיבוי אוטומטי של כל המידע לענן, עם שחזור מהיר.', s: [['מתאים ל', 'כל גודל'], ['הטמעה', 'ימים'], ['מודל', 'לפי נפח']] },
-        { t: 'התאוששות מאסון (DR)', d: 'אם משהו קורס, הארגון ממשיך לעבוד מאתר גיבוי.', s: [['מתאים ל', 'מערכות קריטיות'], ['הטמעה', 'כחודש'], ['מודל', 'חודשי']] },
-        { t: 'גיבוי Microsoft 365', d: 'גיבוי למיילים, OneDrive ו-Teams, שמיקרוסופט לא מגבה.', s: [['מתאים ל', 'Microsoft 365'], ['הטמעה', 'יום'], ['מודל', 'לפי משתמש']] }
-      ] },
-      { code: 'LIC', name: 'רישוי ותוכנה', bg: '#C9B8FF', fg: '#111318', h: 90, sols: [
-        { t: 'רישוי Microsoft', d: 'בוחרים את חבילת הרישוי הנכונה, ולא משלמים על מה שלא צריך.', s: [['מתאים ל', 'Microsoft 365'], ['הטמעה', 'ימים'], ['מודל', 'לפי משתמש']] },
-        { t: 'ניהול נכסי תוכנה', d: 'יודעים בדיוק אילו תוכנות יש, למי, וכמה זה עולה.', s: [['מתאים ל', '100+ עובדים'], ['הטמעה', '2 שבועות'], ['מודל', 'שירות']] },
-        { t: 'Adobe לארגונים', d: 'רישוי וניהול מרוכז לתוכנות של Adobe.', s: [['מתאים ל', 'צוותי עיצוב'], ['הטמעה', 'ימים'], ['מודל', 'לפי משתמש']] }
-      ] },
-      { code: 'AI', name: 'AI ואוטומציה', bg: '#FF4FA3', fg: '#111318', h: 124, sols: [
-        { t: 'סוכן AI לשירות לקוחות', d: 'עונה ללקוחות 24/7 בצ׳אט ובוואטסאפ, ומעביר לנציג כשצריך.', s: [['מתאים ל', 'מוקד שירות'], ['הטמעה', '2–4 שבועות'], ['מודל', 'חודשי']] },
-        { t: 'אוטומציה לתהליכים', d: 'רובוטי תוכנה שעושים עבודה ידנית חוזרת במקום העובדים.', s: [['מתאים ל', 'תהליכים ידניים'], ['הטמעה', 'לפי תהליך'], ['מודל', 'פרויקט']] },
-        { t: 'Copilot בארגון', d: 'הטמעה מסודרת של Copilot, כולל אבטחה והדרכה.', s: [['מתאים ל', 'Microsoft 365'], ['הטמעה', '2 שבועות'], ['מודל', 'לפי משתמש']] }
-      ] }
-    ];
-    const MORE = {
-      'הגנה על תחנות קצה (EDR)': ['ניטור של כל מחשב ושרת, 24/7', 'בידוד אוטומטי של מחשב שהותקף', 'דוח חודשי מסודר להנהלה'],
-      'מוקד ניטור סייבר 24/7': ['אנליסטים שעובדים בשבילכם מסביב לשעון', 'טיפול באירוע, לא רק התראה', 'עמידה בדרישות רגולציה'],
-      'ניהול זהויות והרשאות': ['כניסה אחת לכל המערכות (SSO)', 'אימות דו-שלבי לכל העובדים', 'דוח מי נכנס לאן ומתי'],
-      'מעבר לענן מנוהל': ['מיפוי מה עובר לענן ומה נשאר', 'מעבר בשלבים, בלי השבתה', 'ניהול שוטף אחרי המעבר'],
-      'ניהול עלויות ענן': ['מיפוי של כל ההוצאות על הענן', 'המלצות חיסכון מסודרות', 'בקרה חודשית שוטפת'],
-      'ענן פרטי מאובטח': ['המידע נשאר בשליטה מלאה שלכם', 'עמידה בתקני אבטחה', 'גמישות לגדול לפי הצורך'],
-      'שרתים ואחסון': ['התאמה לעומסים של הארגון', 'התקנה והגדרה מלאה', 'אחריות ותחזוקה'],
-      'וירטואליזציה': ['פחות שרתים פיזיים, פחות חשמל', 'ניהול מרוכז ממסך אחד', 'גיבוי והעברה קלים יותר'],
-      'דאטה סנטר מנוהל': ['חוות שרתים מאובטחת ומגובה', 'זמינות גבוהה מסביב לשעון', 'בלי לתחזק חדר שרתים'],
-      'מחשבים בליסינג': ['מחשבים חדשים בלי השקעה גדולה', 'החלפה ותמיכה כלולים', 'הוספה וגריעה לפי הצורך'],
-      'הדפסה מנוהלת': ['טונרים מגיעים לבד, לפני שנגמרים', 'תיקונים כלולים', 'בקרה על הוצאות הדפסה'],
-      'ניהול מכשירים ניידים': ['הגדרה אחידה לכל הטלפונים', 'מחיקה מרחוק של מכשיר שאבד', 'הפרדה בין מידע אישי לעבודה'],
-      'SD-WAN לסניפים': ['חיבור יציב בין כל הסניפים', 'ניהול ממסך אחד', 'גיבוי אוטומטי כשקו נופל'],
-      'Wi-Fi ארגוני': ['כיסוי מלא בכל המשרד', 'רשת אורחים נפרדת', 'ניהול ואבטחה מרכזיים'],
-      'חומת אש מנוהלת': ['עדכונים ומדיניות שוטפים', 'ניטור חסימות ותקיפות', 'צוות שמטפל בשבילכם'],
-      'גיבוי לענן': ['גיבוי אוטומטי כל יום', 'שחזור מהיר של קובץ או שרת', 'עותק מוגן מכופרה'],
-      'התאוששות מאסון (DR)': ['אתר גיבוי שמוכן לעבודה', 'תרגול התאוששות מסודר', 'זמן השבתה מינימלי'],
-      'גיבוי Microsoft 365': ['גיבוי מיילים, OneDrive ו-Teams', 'שחזור פריט בודד בקלות', 'שמירה לטווח ארוך'],
-      'רישוי Microsoft': ['התאמת רישיון לכל עובד', 'חיסכון ברישיונות מיותרים', 'ליווי בחידושים'],
-      'ניהול נכסי תוכנה': ['מיפוי כל התוכנות בארגון', 'מוכנות לביקורת ספקים', 'חיסכון ברישיונות לא בשימוש'],
-      'Adobe לארגונים': ['רישוי מרוכז לכל הצוות', 'ניהול משתמשים פשוט', 'חשבונית אחת מסודרת'],
-      'סוכן AI לשירות לקוחות': ['מענה מיידי 24/7', 'חיבור לוואטסאפ ולאתר', 'העברה חלקה לנציג אנושי'],
-      'אוטומציה לתהליכים': ['מיפוי תהליכים שחוזרים על עצמם', 'רובוט שעובד בלי הפסקה', 'פחות טעויות ידניות'],
-      'Copilot בארגון': ['הטמעה מסודרת לכל הצוות', 'הגדרות אבטחה והרשאות', 'הדרכה לעובדים']
-    };
+    const D = [{"code": "SEC", "name": "סייבר ואבטחה", "bg": "#5B2EFF", "fg": "#FFFFFF", "sols": [{"t": "Check Point AI Defense Plane", "d": "פלטפורמה אחת לאבטחת כל השימוש ב-AI בארגון: עובדים, אפליקציות AI שהארגון מפתח וסוכנים אוטונומיים.", "v": "Check Point", "p": "בינת", "g": ["נראות ושליטה על כלי ה-AI שהעובדים משתמשים בהם, כולל Shadow AI, ומניעת דליפת מידע רגיש", "הגנה על צ׳אטבוטים ואפליקציות AI מפני מתקפות כמו Prompt Injection (מבוסס Lakera)", "פיקוח על סוכני AI וסימולציות תקיפה (Red Teaming) לבדיקת עמידות"], "k": "אבטחת AI, Shadow AI, DLP, ChatGPT, Copilot, Lakera, סוכני AI, Prompt Injection, צ׳קפוינט"}, {"t": "Check Point SASE", "d": "אבטחה שזזה עם העובד לכל מקום: גישה מאובטחת לארגון במקום VPN, גלישה בטוחה ושליטה על כלי AI ואפליקציות ענן.", "v": "Check Point", "p": "ספיידר", "g": ["גישה מאובטחת לשרתים ולאפליקציות של הארגון מכל מקום, במקום VPN", "גלישה בטוחה מפני פישינג ואתרים מסוכנים, עם סינון שנעשה על המחשב עצמו", "גישה מאובטחת לספקים ויועצים דרך דפדפן ייעודי, והגנה על אפליקציות ענן כמו Microsoft 365"], "k": "SASE, VPN, Zero Trust, גלישה מאובטחת, ZTNA, SWG, CASB, Enterprise Browser, צ׳קפוינט, עבודה מרחוק"}, {"t": "אבטחת שימוש בכלי AI – ONE SYSTEMS", "d": "ניטור ושליטה על השימוש של העובדים בכלי AI, וזיהוי ומניעה של חשיפת מידע רגיש.", "v": "", "p": "ONE SYSTEMS", "g": ["נראות על השימוש בכלי AI בארגון", "זיהוי ומניעה של חשיפת מידע רגיש", "שימוש בטוח בכלים כמו ChatGPT, Claude ו-Gemini"], "k": "אבטחת AI, ChatGPT, Claude, Gemini, DLP, דליפת מידע"}, {"t": "Cynet – הגנת סייבר All-in-One עם SOC", "d": "מערכת אחת שמגינה על המחשבים והשרתים, מזהה איומים ומגיבה אוטומטית, עם צוות ישראלי שמנטר 24/7.", "v": "Cynet", "p": "גל תקשורת מחשבים", "g": ["הגנה על תחנות קצה (EDR/XDR) ותגובה אוטומטית לאיומים", "מערכת SIEM לאיסוף וניתוח לוגים, חשובה לחוק הגנת הפרטיות", "צוות SOC ישראלי דובר עברית 24/7 וטיפול באירועים (IR)"], "k": "EDR, XDR, SOC, SIEM, כופרה, Cynet, סיינט, הגנת הפרטיות, משרדי רו״ח, עורכי דין"}, {"t": "Agen.co – אבטחה ושליטה על סוכני AI", "d": "ניטור, שליטה ומדיניות על כל כלי וסוכני ה-AI בארגון, העסקיים והפרטיים, כדי למנוע זליגת מידע.", "v": "Agen.co", "p": "מלם תים", "g": ["זיהוי כל כלי וסוכני ה-AI בארגון, כולל שימוש פרטי", "קביעת מדיניות: מי משתמש במה ומה מותר לסוכן לעשות", "היסטוריה מלאה של פעולות ורמת סיכון מתעדכנת"], "k": "אבטחת AI, סוכני AI, Governance, Copilot, Claude, ChatGPT, Shadow AI, Agen"}, {"t": "ReviveSec – הגנה על תחנות קצה ו-Shadow AI", "d": "הגנה ישראלית על מחשבי העובדים, עם זיהוי ושליטה על שימוש בכלי AI ואפליקציות לא מאושרות.", "v": "ReviveSec", "p": "מלם תים", "g": ["זיהוי ושליטה על Shadow AI ו-Shadow IT", "חסימה בזמן אמת של העברת מידע רגיש (DLP)", "זיהוי סימנים לכופרה ותגובה אוטומטית בתחנות הקצה"], "k": "Shadow AI, Shadow IT, DLP, EDR, כופרה, תחנות קצה, ReviveSec"}, {"t": "עמידה בתיקון 13 לחוק הגנת הפרטיות", "d": "סקר פערים, מיפוי מאגרי מידע ותוכנית עבודה לעמידה בתיקון 13 ובתקני הגנת הפרטיות.", "v": "", "p": "SPEAR Security", "g": ["מיפוי ובחינה של מאגרי המידע בארגון", "בדיקת התקשרויות עם גורמים חיצוניים וסקירת נהלים", "דוח המלצות ותוכנית עבודה ליישום"], "k": "הגנת הפרטיות, תיקון 13, סקר פערים, רגולציה, מאגרי מידע, ציות"}, {"t": "CISO as a Service", "d": "מנהל אבטחת מידע חיצוני שמטפל בכל היבטי אבטחת המידע של הארגון.", "v": "", "p": "SPEAR Security", "g": ["ליווי שוטף של אבטחת המידע בארגון", "יישום המלצות אחרי סקר", "ניסיון בארגונים רבים"], "k": "CISO, מנהל אבטחת מידע, מיקור חוץ, אבטחת מידע"}, {"t": "DPO – ממונה הגנת פרטיות", "d": "ממונה הגנת פרטיות חיצוני לארגון, כנדרש ברגולציה.", "v": "", "p": "SPEAR Security", "g": [], "k": "DPO, ממונה הגנת פרטיות, הגנת הפרטיות, תיקון 13"}, {"t": "מבדקי חדירה וסקרי סיכונים", "d": "בדיקות חדירה (PT) וסקרי סיכונים לאיתור חולשות בארגון.", "v": "", "p": "SPEAR Security", "g": [], "k": "מבדקי חדירה, PT, סקר סיכונים, חולשות"}, {"t": "Netskope – אבטחת ענן (SSE)", "d": "פלטפורמה אחת שמגינה על משתמשים, אפליקציות ענן, מידע ו-AI מכל מקום, בלי VPN.", "v": "Netskope", "p": "Panera", "g": ["עבודה בטוחה עם Microsoft 365, Google ו-ChatGPT", "מניעת דליפת מידע, פישינג ואיומי סייבר בזמן אמת", "חיבור מאובטח מרחוק בלי VPN"], "k": "SSE, SASE, CASB, DLP, VPN, ענן, Netskope, אבטחת AI"}, {"t": "מבדקי חדירה וסקרי סיכונים", "d": "בדיקות חדירה לאיתור חולשות אבטחה בארגון.", "v": "", "p": "Sayfer", "g": [], "k": "מבדקי חדירה, PT, חולשות, Sayfer"}, {"t": "CISO as a Service", "d": "מנהל אבטחת מידע חיצוני שמטפל בכל היבטי אבטחת המידע של הארגון.", "v": "", "p": "Sayfer", "g": [], "k": "CISO, מנהל אבטחת מידע, מיקור חוץ"}, {"t": "טנגרם IBM Guardium", "d": "פתרון הגנה על הנתונים והנתונים הרגישים באתר החברה או ביישומי ענן.", "v": "IBM", "p": "טנגרם", "g": ["התרעה על פעילות חריגה ובקרת גישה של משתמשים לנתונים", "זיהוי של נתונים רגישים בסביבת On-Prem וענן והגנה עליהם (מאגרי מידע, פרטי לקוחות וכו)", "סריקה יזומה של מסדי נתונים לאיתור איומים ומפגעים", "שמירת מידע לזמן ארוך בהתאם לתקני רגולציה"], "k": ""}]}, {"code": "AI", "name": "AI ואוטומציה", "bg": "#FF4FA3", "fg": "#111318", "sols": [{"t": "Coddee AI – מודרניזציה למערכות ליבה ותיקות", "d": "החלפה הדרגתית של מערכות ליבה ותיקות (כמו AS/400, RPG, COBOL) בטכנולוגיה מודרנית, בעזרת צוות סוכני AI בפיקוח מהנדסים.", "v": "Coddee AI", "p": "Coddee AI", "g": ["מיפוי ותיעוד מלא של המערכת הקיימת מתוך הקוד שלה", "מעבר מודול אחרי מודול, כשהמערכת הישנה ממשיכה לעבוד במקביל", "עבודה בסביבה של הלקוח, בלי שהקוד יוצא לשירותי AI ציבוריים"], "k": "מודרניזציה, AS400, AS/400, RPG, COBOL, מיינפריים, Legacy, מערכת ליבה, מסכים ירוקים"}, {"t": "TrueFoundry – AI Gateway", "d": "שער מרכזי לכל ה-AI בארגון: שליטה, בקרה ועלויות של מודלים, סוכנים ו-MCP ממקום אחד.", "v": "TrueFoundry", "p": "מטריקס", "g": ["שליטה ובקרה (Governance) עד רמת המפתח הבודד", "ניהול וחיסכון בעלויות השימוש במודלים", "העלאת מודלים וסוכנים לפרודקשן וניטור ממקום אחד"], "k": "AI Gateway, LLM, MCP, סוכני AI, Governance, טוקנים, עלויות AI, TrueFoundry"}, {"t": "IBM Bob – עוזר AI לפיתוח ומודרניזציה", "d": "עוזר AI שעובד לצד צוות הפיתוח: מבין קוד, כותב קוד חדש ומשדרג מערכות ישנות, עם דגש על ארגונים גדולים.", "v": "IBM", "p": "מלם תים", "g": ["עזרה בהבנה וכתיבה של קוד לאורך כל מחזור הפיתוח", "מודרניזציה של מערכות Legacy", "בדיקות אבטחה ותיעוד"], "k": "פיתוח, קוד, AI, מודרניזציה, Legacy, Vibe Coding, IBM Bob"}, {"t": "Document AI – קליטת מסמכים אוטומטית", "d": "מזהה סוגי מסמכים (ת״ז, תלושים, אישורי בנק ועוד), מחלץ את המידע ומעביר אותו ישירות למערכת של הארגון.", "v": "גליל סופטוור", "p": "גליל סופטוור", "g": ["זיהוי אוטומטי של סוג המסמך", "חילוץ הנתונים למבנה אחיד", "בלי שמירת מידע (Dataless)"], "k": "OCR, מסמכים, אשראי, פינטק, Document AI, חילוץ נתונים"}, {"t": "BillBot – קליטת חשבוניות אוטומטית", "d": "קולט חשבוניות ומסמכים סרוקים ומכניס את השדות ישירות למערכת, בלי הקלדה ידנית.", "v": "גליל סופטוור", "p": "גליל סופטוור", "g": ["חילוץ שדות מחשבוניות ומסמכים סרוקים", "הזנה ישירה למערכת הכספים", "קונקטור מובנה ל-Priority"], "k": "חשבוניות, הנהלת חשבונות, Priority, ERP, BillBot, סריקה"}, {"t": "FINALY.AI – אוטומציה פיננסית", "d": "אוטומציה מבוססת AI לתהליכים במחלקת הכספים, שמשתלבת במערכות הליבה של הארגון.", "v": "גליל סופטוור", "p": "גליל סופטוור", "g": ["התאמות בנקים וכרטיסי אשראי", "הכנת דוחות ודיווחים לרשויות", "מודולרי ומותאם לכל ארגון"], "k": "כספים, אוטומציה, התאמות בנקים, דוחות, ERP, שכר"}, {"t": "LogistiCore.AI – אוטומציה לרכש ולוגיסטיקה", "d": "מלווה את תהליך הרכש מקצה לקצה: מבקשת רכש, דרך הצעות מחיר והזמנות, ועד קליטת החשבונית.", "v": "גליל סופטוור", "p": "גליל סופטוור", "g": ["אוטומציה של תהליך הרכש", "הפקת הצעות מחיר אוטומטית ממחירונים", "תמונת מצב בזמן אמת של שרשרת האספקה"], "k": "רכש, לוגיסטיקה, שרשרת אספקה, הצעות מחיר, ספקים"}, {"t": "מערכת שו\"ב לניהול נמלים (Port Management)", "d": "פלטפורמה לניהול מחזור החיים של מטען בנמל, מהאונייה ועד המסירה ללקוח.", "v": "גליל סופטוור", "p": "גליל סופטוור", "g": ["שקיפות מלאה בזמן אמת", "קיצור זמני טיפול במטען", "חיבור בין כל הגורמים בנמל"], "k": "נמל, שליטה ובקרה, מטען, לוגיסטיקה, שו״ב"}, {"t": "MIA", "d": "כלי ארגוני לתיעוד פגישות, כל פגישה משויכת לפרויקט וכל הפרויקטים תחת הארגון, היא יודעת לתמלל ולהקליט פגישות ולקבל הוראות בזמן הפגישות במספר שפות.", "v": "אודיוקודס", "p": "אודיוקודס", "g": ["פגישות פרונטליות יש ל-MIA זיהוי קולי של הדוברים ללא קשר במספר המשתתפים", "לכל קהל וכל מטרה יש MIA מותאמת לו"], "k": ""}, {"t": "טנגרם IBM BOB", "d": "עוזר AI שעובד לצד צוות הפיתוח: מבין קוד, כותב קוד חדש ומשדרג מערכות ישנות, עם דגש על ארגונים גדולים.", "v": "IBM", "p": "טנגרם", "g": [], "k": ""}]}, {"code": "INFRA", "name": "תשתיות", "bg": "#111318", "fg": "#FFFFFF", "sols": [{"t": "Nutanix Cloud Platform", "d": "פלטפורמה אחת שמאחדת מחשוב, אחסון, וירטואליזציה, גיבוי וענן, כחלופה ל-VMware.", "v": "Nutanix", "p": "We R Tech", "g": ["ממשק ניהול אחד לכל התשתית, On-Prem וענן", "וירטואליזציה מובנית (AHV) בלי תלות ברישוי VMware", "גיבוי, רפליקציה ו-DR מובנים"], "k": "Nutanix, VMware, Broadcom, HCI, וירטואליזציה, אחסון, DR, דאטה סנטר"}, {"t": "אחסון ותשתיות – טריפל סי", "d": "פתרונות אחסון ותשתיות לארגון.", "v": "", "p": "טריפל סי", "g": [], "k": "אחסון, Storage, תשתיות"}, {"t": "אירוח בחוות שרתים – טריפל סי", "d": "אירוח שרתים במתקן האירוח של טריפל סי.", "v": "", "p": "טריפל סי", "g": [], "k": "אירוח, חוות שרתים, דאטה סנטר, Hosting"}, {"t": "ELASTIC", "d": "מוצר אחד שמאחד את כל כלי הניטור שקיימים בארגון ובמקומות שונים למקום אחד.", "v": "ELASTIC", "p": "טנגרם", "g": ["הוזלת עלויות האחסון עד 75%"], "k": ""}, {"t": "VIRTUAL PATCH - TrendAI", "d": "המערכת סורקת את השרת ומכילה חוקי הגנה על מערכות הפעלה והאפליקציות המתוקנות מפני פרצות אבטחה ידועות וחדשות (על כל שרת מוחלת פוליסה שונה בהתאם לפגיעות שלו).", "v": "TrendMicro", "p": "מלם תים", "g": ["מגן על השרת בלי Reboot, בלי חלון תחזוקה ובלי שינוי בתוכנה. הפילטר נכתב לחסום ניסיונות ניצול, \"ללא שינוי קוד במערכות המוגנות\""], "k": ""}]}, {"code": "CLOUD", "name": "ענן", "bg": "#7FD4FF", "fg": "#111318", "sols": [{"t": "IBM Cloudability – ניהול עלויות ענן ו-AI", "d": "תמונה מלאה של ההוצאות בכל ענן ועל מודלי AI: לאן הכסף הולך, איפה מבזבזים ואיך לחסוך.", "v": "IBM", "p": "בלוז (מפיצה רשמית של IBM)", "g": ["פירוט הוצאות הענן לפי צוותים, מוצרים ויחידות עסקיות", "זיהוי בזבוזים והמלצות לחיסכון תוך כדי תנועה", "ניתוח עלויות של מודלי AI וצריכת טוקנים"], "k": "FinOps, עלויות ענן, AWS, Azure, חיסכון, טוקנים, Cloudability, IBM"}, {"t": "בדיקת אבטחת תשתיות ענן – Sayfer", "d": "בדיקה מקצועית שמאתרת תצורות שגויות וסיכוני אבטחה בסביבת הענן, לפי תקני CIS.", "v": "", "p": "Sayfer", "g": ["בדיקת ניהול גישה והרשאות (IAM)", "בקרה על תעבורת רשת וניהול מפתחות", "המלצות לתיקון לפי תקני CIS"], "k": "ענן, אבטחת ענן, IAM, CIS, Audit, תצורה"}, {"t": "שירותי ענן – טריפל סי", "d": "שירותי ענן לארגונים.", "v": "", "p": "טריפל סי", "g": [], "k": "ענן, Cloud"}]}, {"code": "NET", "name": "תקשורת ורשתות", "bg": "#2EE6A8", "fg": "#111318", "sols": [{"t": "Infoblox", "d": "ניהול אחיד של DNS, DHCP וכתובות IP בכל הסביבות, בארגון ובכל העננים, מממשק אחד.", "v": "Infoblox", "p": "Panera", "g": ["ממשק אחד לניהול DNS וכתובות IP ב-On-Prem, AWS, Azure ו-Google Cloud", "מניעת התנגשויות וטעויות בהקצאת כתובות", "API אחיד לאוטומציה והרשאות מרכזיות"], "k": "DNS, DHCP, IPAM, DDI, היברידי, Multi-Cloud, Infoblox, DNS Security"}, {"t": "קווי תקשורת – טריפל סי", "d": "קווי תקשורת לארגונים.", "v": "", "p": "טריפל סי", "g": [], "k": "קווי תקשורת, אינטרנט, קו"}, {"t": "סוויצ׳ים ותשתיות רשת – טריפל סי", "d": "סוויצ׳ים וציוד רשת לארגון.", "v": "", "p": "טריפל סי", "g": [], "k": "סוויץ׳, רשת, Switch"}]}, {"code": "BKP", "name": "גיבוי", "bg": "#FFD84D", "fg": "#111318", "sols": [{"t": "DRaaS – התאוששות מאסון כשירות – טריפל סי", "d": "סנכרון נתונים שוטף לסביבת ענן מרוחקת והקמת שרתים במקרה אסון, בעלות נמוכה.", "v": "טריפל סי", "p": "טריפל סי", "g": [], "k": "DR, DRaaS, התאוששות מאסון, vCloud, גיבוי"}, {"t": "פתרונות גיבוי Acronis – טריפל סי", "d": "פתרונות גיבוי של Acronis.", "v": "Acronis", "p": "טריפל סי", "g": [], "k": "גיבוי, Acronis, אקרוניס"}]}, {"code": "DATA", "name": "דאטה ואינטגרציה", "bg": "#C9B8FF", "fg": "#111318", "sols": [{"t": "Workato – אוטומציה וחיבור בין מערכות", "d": "מחבר בין מערכות הניהול בארגון (ERP, CRM ועוד) כך שיעבירו מידע ביניהן אוטומטית, בענן או בארגון.", "v": "Workato", "p": "מלם תים", "g": ["חיבור בין מערכות כמו SAP, Priority, Salesforce, Monday ו-ServiceNow", "אוטומציה של תהליכים שנעשים היום ידנית", "עבודה בענן או On-Prem"], "k": "אינטגרציה, אוטומציה, ERP, CRM, Priority, SAP, Salesforce, Monday, ServiceNow, Workato"}, {"t": "Confluent – הזרמת נתונים בזמן אמת", "d": "פלטפורמה שמחברת ומזרימה נתונים מכל המערכות בזמן אמת (Kafka), עם עיבוד, סינון ובקרה.", "v": "Confluent", "p": "טנגרם", "g": ["חיבור והזרמה של נתונים מכל המערכות בזמן אמת", "עיבוד וסינון נתונים תוך כדי תנועה (כמו SQL)", "ממשל נתונים (Governance) ותמיכה מקצועית, בענן או On-Prem"], "k": "Kafka, Data Streaming, Data Lake, Real Time, אינטגרציה, Confluent, דאטה"}]}, {"code": "SRV", "name": "שירותי IT וייעוץ", "bg": "#B8F03C", "fg": "#111318", "sols": [{"t": "IT CARE – שירותי מחשוב ואינטגרציה", "d": "חברת אינטגרציה שנותנת מגוון שירותי מחשוב, כולל NOC וגיבוי.", "v": "", "p": "IT CARE", "g": ["שירותי מחשוב ואינטגרציה בכל עולמות ה-IT", "מוקד ניטור (NOC)", "גיבוי, כולל מחוץ לישראל"], "k": "אינטגרציה, שירותי מחשוב, NOC, גיבוי, ספק IT"}, {"t": "מנור מצוינות תפעולית – ייעוץ לשיפור התפעול", "d": "ליווי מעשי של הנהלות לשיפור התפעול, הלוגיסטיקה והמלאי, עם יישום בפועל ולא רק המלצות.", "v": "מנור מצוינות תפעולית", "p": "מנור מצוינות תפעולית", "g": ["שיפור ניהול מלאי, לוגיסטיקה ותהליכי עבודה", "שיפור יישום ERP ו-Lean", "אפשרות לסבסוד של משרד הכלכלה (עד 50%)"], "k": "תפעול, לוגיסטיקה, מלאי, Lean, ERP, ייעוץ, התייעלות"}]}, {"code": "EP", "name": "ציוד קצה", "bg": "#FF8A65", "fg": "#111318", "sols": [{"t": "מחשבים ניידים ונייחים, ברזלים, ציוד קצה", "d": "כל מה שצריך בעסק.", "v": "", "p": "טריפל סי", "g": [], "k": "מחשבים, ניידים, לפטופ"}]}];
     const toggle = (id) => {
       const c = (this.state && this.state.cart) || start;
-      this.setState({ cart: c.indexOf(id) >= 0 ? c.filter((x) => x !== id) : c.concat([id]) });
+      const next = c.indexOf(id) >= 0 ? c.filter((x) => x !== id) : c.concat([id]);
+      try {
+        localStorage.setItem('mit-cart', JSON.stringify(next));
+        const info = {};
+        D.forEach((w) => w.sols.forEach((s, j) => { const k = w.code.toLowerCase() + '-' + (j + 1); if (next.indexOf(k) >= 0) info[k] = { title: s.t, code: w.code, bg: w.bg, v: s.v, p: s.p }; }));
+        localStorage.setItem('mit-cart-info', JSON.stringify(info));
+      } catch (e) {}
+      this.setState({ cart: next });
     };
     const lighten = (hex) => hex === '#111318' ? '#3A3D46' : hex + 'CC';
-    const spans = ['grid-column: span 2; grid-row: span 2', 'grid-column: span 1', 'grid-column: span 1', 'grid-column: span 2', 'grid-column: span 1; grid-row: span 2', 'grid-column: span 1', 'grid-column: span 1', 'grid-column: span 1'];
-    const counts = [14, 9, 11, 8, 10, 7, 6, 8];
+    const spans = D.map((w, i) => i === 0 ? 'grid-column: span 2; grid-row: span 2' : 'grid-column: span 1');
     const tiles = D.map((w, i) => {
       const on = i === sel;
-      const big = i === 0 || i === 3 || i === 4;
+      const big = i === 0;
       return {
-        code: w.code, name: w.name, count: counts[i],
+        code: w.code, name: w.name, count: w.sols.length === 1 ? 'פתרון אחד' : w.sols.length + ' פתרונות',
         aria: 'עולם ' + w.name,
         codeSize: i === 0 ? 'clamp(26px, 3vw, 40px)' : (big ? '22px' : '17px'),
         nameSize: i === 0 ? '18px' : '14px',
@@ -326,7 +294,7 @@ class Component extends DCLogic {
       return {
         code: cur.code, title: s.t, desc: s.d, world: cur.name, domId: 'sol-' + id,
         chip: 'font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 10px; background: ' + (cur.fg === '#FFFFFF' ? 'rgba(255,255,255,0.18)' : 'rgba(17,19,24,0.10)'),
-        spec: [{ k: 'תחום', v: cur.name }, { k: 'יצרן', v: '[שם היצרן]' }, { k: 'שותף', v: '[שם השותף]' }],
+        spec: [{ k: 'תחום', v: cur.name }, { k: 'יצרן', v: s.v }, { k: 'שותף', v: s.p }].filter((r) => r.v),
         card: 'background: #FFFFFF; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px; border: 2px solid ' + (on ? '#111318' : '#D9DCE3') + '; box-shadow: ' + (on ? '0 16px 36px rgba(17,19,24,0.16)' : 'none'),
         band: 'background: ' + cur.bg + '; color: ' + cur.fg + '; padding: 16px; display: flex; flex-direction: column; gap: 8px',
         btn: 'margin: 0 16px; min-height: 52px; border-radius: 14px; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; ' + (on ? 'background: #FFFFFF; color: #111318; border: 2px solid #111318' : 'background: #5B2EFF; color: #FFFFFF; border: 2px solid #5B2EFF'),
@@ -336,7 +304,7 @@ class Component extends DCLogic {
         moreLabel: isOpen ? 'פחות מידע' : 'מידע נוסף',
         chev: 'transition: transform .2s; transform: rotate(' + (isOpen ? '180' : '0') + 'deg)',
         more: () => { const o = Object.assign({}, (this.state && this.state.open) || {}); o[id] = !o[id]; this.setState({ open: o }); },
-        gets: MORE[s.t] || [],
+        gets: s.g || [], hasMore: !!(s.g && s.g.length),
         panel: 'margin: 0 16px; padding: 14px; border-radius: 14px; background: ' + cur.bg + '1F; border: 1.5px solid ' + cur.bg + '; display: flex; flex-direction: column; gap: 8px',
         bullet: 'width: 8px; height: 8px; flex: 0 0 8px; margin-top: 8px; border-radius: 50%; background: ' + (cur.bg === '#111318' ? '#111318' : cur.bg),
         on,
@@ -352,7 +320,7 @@ class Component extends DCLogic {
     const n = inCart.length;
     const cartDots = inCart.slice(0, 5).map((id, k) => 'width: 30px; height: 36px; border-radius: 4px; border: 2px solid #FFFFFF; margin-left: ' + (k ? '-10px' : '0') + '; background: ' + byId[id].bg);
     // נציגה אישית: ?rep=hagit בקישור
-    const REPS = { hagit: 'חגית', noa: 'נועה', michal: 'מיכל' };
+    const REPS = { hagit: 'חגית', pinzi: 'פינצי', shirli: 'שירלי', edna: 'עדנה', mazi: 'מזי', talya: 'טליה', mituv: '' };
     let rep = '';
     try {
       const u = new URLSearchParams(window.location.search).get('rep');
@@ -377,7 +345,7 @@ class Component extends DCLogic {
     const results = [];
     if (ql) {
       D.forEach((w, wi) => w.sols.forEach((s, j) => {
-        const hay = (s.t + ' ' + s.d + ' ' + w.name + ' ' + w.code + ' ' + (MORE[s.t] || []).join(' ') + ' ' + s.s.map((r) => r.join(' ')).join(' ')).toLowerCase();
+        const hay = (s.t + ' ' + s.d + ' ' + w.name + ' ' + w.code + ' ' + (s.g || []).join(' ') + ' ' + s.v + ' ' + s.p + ' ' + s.k).toLowerCase();
         const words = ql.split(/\s+/).filter(Boolean);
         if (words.some((x) => hay.indexOf(x) >= 0)) {
           const id = w.code.toLowerCase() + '-' + (j + 1);
@@ -389,7 +357,15 @@ class Component extends DCLogic {
         }
       }));
     }
+    const repN = rep ? (rep in REPS ? REPS[rep] : decodeURIComponent(rep)) : '';
     return {
+      ask: !!st.ask, askOpen: !st.askSent, askDone: !!st.askSent,
+      askTitle: st.askSent ? 'תודה, קיבלנו.' : 'לא מצאת את מה שחיפשת?',
+      askDoneLine: (repN ? repN + ' תחזור אלייך' : 'נחזור אליך') + ' עם הפתרון המתאים בהקדם.',
+      openAsk: () => this.setState({ ask: true, askSent: false, askFill: '' }),
+      openAskQ: () => this.setState({ ask: true, askSent: false, askFill: q, q: '' }),
+      closeAsk: () => this.setState({ ask: false, askSent: false }),
+      sendAsk: () => this.setState({ askSent: true }),
       shares, q, hasQ: !!q, results: results.slice(0, 6), noResults: !!q && results.length === 0,
       onQ: (e) => this.setState({ q: e.target.value }),
       tiles, aisles, products, cartDots,

@@ -46,14 +46,14 @@ button,input{font-family:inherit}
 <section style="margin: 0 14px; background: #FFFFFF; padding: 18px 16px 26px; display: flex; flex-direction: column; gap: 10px; border-radius: 22px">
 <div style="display: flex; justify-content: space-between; align-items: baseline">
 <h1 style="margin: 0; font-size: 32px; font-weight: 900">הבחירה שלך</h1>
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5A5E6A; direction: ltr">03.12.26</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5A5E6A; direction: ltr">{{today}}</span>
 </div>
 <sc-for list="{{items}}" as="it" hint-placeholder-count="3">
 <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1.5px dashed #C9CDD6">
 <span style="{{it.box}}"></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
 <b style="font-size: 15px; line-height: 1.25">{{it.title}}</b>
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5A5E6A; direction: ltr; text-align: right">{{it.code}} · [יצרן] · [שותף]</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5A5E6A; direction: ltr; text-align: right">{{it.meta}}</span>
 </div>
 <button type="button" onClick="{{it.remove}}" aria-label="{{it.aria}}" style="width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; border: 2px solid #D9DCE3; background: #FFFFFF; color: #111318; font-size: 20px; font-weight: 800; cursor: pointer">×</button>
 </div>
@@ -92,7 +92,6 @@ button,input{font-family:inherit}
 <span>אני מאשר/ת שהפרטים יגיעו למטוב מכירות ולספקים של הפתרונות שבחרתי, רק כדי ליצור איתי קשר לגביהם. בלי רשימות תפוצה.</span>
 </label>
 <button type="button" onClick="{{send}}" style="min-height: 58px; border-radius: 16px; border: none; background: #5B2EFF; color: #FFFFFF; font-size: 18px; font-weight: 900; cursor: pointer">שליחת הבקשה</button>
-<span style="font-size: 12px; color: #5A5E6A; text-align: center">פתרונות ופרטים לדוגמה בלבד</span>
 </section>
 </sc-if>
 
@@ -122,22 +121,20 @@ button,input{font-family:inherit}
 class Component extends DCLogic {
   renderVals() {
     const st = this.state || {};
-    const REPS = { hagit: 'חגית', noa: 'נועה', michal: 'מיכל' };
+    const REPS = { hagit: 'חגית', pinzi: 'פינצי', shirli: 'שירלי', edna: 'עדנה', mazi: 'מזי', talya: 'טליה', mituv: '' };
     let rep = '';
     try {
       const u = new URLSearchParams(window.location.search).get('rep');
       if (u) { localStorage.setItem('mit-rep', u); rep = u; } else { rep = localStorage.getItem('mit-rep') || ''; }
     } catch (e) { rep = ''; }
-    const repName = rep ? (REPS[rep] || decodeURIComponent(rep)) : '';
-    const all = [
-      { id: 'a', code: 'SEC', title: 'הגנה על תחנות קצה (EDR)', bg: '#5B2EFF' },
-      { id: 'b', code: 'NET', title: 'SD-WAN לסניפים', bg: '#2EE6A8' },
-      { id: 'c', code: 'BKP', title: 'גיבוי Microsoft 365', bg: '#FFD84D' }
-    ];
+    const repName = rep ? (rep in REPS ? REPS[rep] : decodeURIComponent(rep)) : '';
+    let ids = [], info = {};
+    try { ids = JSON.parse(localStorage.getItem('mit-cart') || '[]'); info = JSON.parse(localStorage.getItem('mit-cart-info') || '{}'); } catch (e) {}
+    const all = ids.filter((id) => info[id]).map((id) => ({ id, ...info[id], meta: [info[id].code, info[id].v, info[id].p].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(' · ') }));
     const removed = st.removed || [];
     const list = all.filter((x) => removed.indexOf(x.id) < 0);
     const boxCss = (bg, k) => 'width: 26px; height: 32px; flex: 0 0 26px; border-radius: 3px; background: ' + bg + (k != null ? '; border: 2px solid #FFFFFF; margin-left: ' + (k ? '-8px' : '0') : '');
-    const items = list.map((x) => ({ ...x, box: boxCss(x.bg), aria: 'הסרת ' + x.title, remove: () => this.setState({ removed: removed.concat([x.id]) }) }));
+    const items = list.map((x) => ({ ...x, box: boxCss(x.bg), aria: 'הסרת ' + x.title, remove: () => { const r = removed.concat([x.id]); try { localStorage.setItem('mit-cart', JSON.stringify(ids.filter((i) => r.indexOf(i) < 0))); } catch (e) {} this.setState({ removed: r }); } }));
     const mode = st.mode || 'meet';
     const modes = [
       { id: 'meet', label: 'פגישת ייעוץ של 30 דקות' },
@@ -156,6 +153,7 @@ class Component extends DCLogic {
     const nText = n === 1 ? 'פתרון אחד' : n + ' פתרונות';
     const modeText = { meet: 'לתיאום פגישת ייעוץ', call: 'לשיחה קצרה', mail: 'במייל מקדים' }[mode];
     return {
+      today: (() => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getFullYear()).slice(2); })(),
       items, modes,
       countLine: nText,
       notSent: !st.sent, sent: !!st.sent,
