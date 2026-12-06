@@ -184,8 +184,9 @@ button,input{font-family:inherit}
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px"><label for="ask-mail" style="font-size: 14px; font-weight: 700">מייל ארגוני</label><input id="ask-mail" type="email" autocomplete="email" dir="ltr" style="height: 48px; border: 2px solid #D9DCE3; border-radius: 12px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318; width: 100%; box-sizing: border-box"></div>
 <div style="display: flex; flex-direction: column; gap: 4px"><label for="ask-phone" style="font-size: 14px; font-weight: 700">טלפון</label><input id="ask-phone" type="tel" autocomplete="tel" dir="ltr" style="height: 48px; border: 2px solid #D9DCE3; border-radius: 12px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318; width: 100%; box-sizing: border-box"></div>
-<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #3A3D46; line-height: 1.45"><input type="checkbox" style="width: 22px; height: 22px; margin: 1px 0 0; flex: 0 0 22px; accent-color: #5B2EFF"><span>אני מסכים/ה שמטוב מכירות תחזור אליי בנוגע לבקשה הזו.</span></label>
-<button type="button" onClick="{{sendAsk}}" style="min-height: 54px; border-radius: 14px; border: none; background: #5B2EFF; color: #FFFFFF; font-size: 17px; font-weight: 800; cursor: pointer">שליחה</button>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #3A3D46; line-height: 1.45"><input id="ask-ok" type="checkbox" style="width: 22px; height: 22px; margin: 1px 0 0; flex: 0 0 22px; accent-color: #5B2EFF"><span>אני מסכים/ה שמטוב מכירות תחזור אליי בנוגע לבקשה הזו.</span></label>
+<sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 700; color: #C62828">{{err}}</span></sc-if>
+<button type="button" onClick="{{sendAsk}}" style="min-height: 54px; border-radius: 14px; border: none; background: #5B2EFF; color: #FFFFFF; font-size: 17px; font-weight: 800; cursor: pointer">{{askLabel}}</button>
 </sc-if>
 <sc-if value="{{askDone}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 16px; color: #3A3D46; line-height: 1.5">{{askDoneLine}}</span>
@@ -236,6 +237,25 @@ button,input{font-family:inherit}
 <script src="dc-runtime.js"></script>
 <script>
 
+
+// שליחת ליד למייל (דרך FormSubmit)
+const MIT_TO = 'talya@mituvforsales.co.il';
+function mitVal(id) { const el = document.getElementById(id); return el ? (el.type === 'checkbox' ? el.checked : el.value.trim()) : ''; }
+function mitCheck(p) {
+  if (!mitVal(p + '-name')) return 'נא למלא שם מלא';
+  const mail = mitVal(p + '-mail'), phone = mitVal(p + '-phone');
+  if (!mail && !phone) return 'נא למלא מייל או טלפון, כדי שנוכל לחזור אליכם';
+  if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return 'כתובת המייל לא נראית תקינה';
+  if (!mitVal(p + '-ok')) return 'נא לסמן את תיבת האישור';
+  return '';
+}
+function mitSend(subject, fields) {
+  const body = Object.assign({ _subject: subject, _template: 'table', _captcha: 'false' }, fields);
+  return fetch('https://formsubmit.co/ajax/' + MIT_TO, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body)
+  }).then((r) => { if (!r.ok) throw new Error('send'); return r.json(); });
+}
+function mitNow() { const d = new Date(); return d.toLocaleDateString('he-IL') + ' ' + d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }); }
 class Component extends DCLogic {
   componentDidUpdate() {
     const f = this.state && this.state.focus;
@@ -362,10 +382,27 @@ class Component extends DCLogic {
       ask: !!st.ask, askOpen: !st.askSent, askDone: !!st.askSent,
       askTitle: st.askSent ? 'תודה, קיבלנו.' : 'לא מצאת את מה שחיפשת?',
       askDoneLine: (repN ? repN + ' תחזור אלייך' : 'נחזור אליך') + ' עם הפתרון המתאים בהקדם.',
-      openAsk: () => this.setState({ ask: true, askSent: false, askFill: '' }),
-      openAskQ: () => this.setState({ ask: true, askSent: false, askFill: q, q: '' }),
+      openAsk: () => this.setState({ ask: true, askSent: false, askFill: '', err: '' }),
+      openAskQ: () => this.setState({ ask: true, askSent: false, askFill: q, q: '', err: '' }),
       closeAsk: () => this.setState({ ask: false, askSent: false }),
-      sendAsk: () => this.setState({ askSent: true }),
+      hasErr: !!st.err, err: st.err || '',
+      askLabel: st.busy ? 'שולחים...' : 'שליחה',
+      sendAsk: () => {
+        if (st.busy) return;
+        const text = mitVal('ask-text');
+        if (!text) { this.setState({ err: 'נא לכתוב מה אתם מחפשים' }); return; }
+        const e = mitCheck('ask'); if (e) { this.setState({ err: e }); return; }
+        this.setState({ busy: true, err: '' });
+        mitSend('ליד חדש בנושא: ' + (text.length > 60 ? text.slice(0, 60) + '...' : text), {
+          'סוג פנייה': 'לא מצא את מה שחיפש',
+          'מה מחפש': text,
+          'שם מלא': mitVal('ask-name'), 'תפקיד': mitVal('ask-role'), 'ארגון': mitVal('ask-org'),
+          'מייל': mitVal('ask-mail'), 'טלפון': mitVal('ask-phone'),
+          'נציגה': repN || 'ללא (קישור כללי)', 'אישור יצירת קשר': 'כן', 'תאריך ושעה': mitNow(),
+          email: mitVal('ask-mail') || undefined
+        }).then(() => this.setState({ askSent: true, busy: false }))
+          .catch(() => this.setState({ busy: false, err: 'השליחה לא הצליחה. בדקו את החיבור לאינטרנט ונסו שוב.' }));
+      },
       shares, q, hasQ: !!q, results: results.slice(0, 6), noResults: !!q && results.length === 0,
       onQ: (e) => this.setState({ q: e.target.value }),
       tiles, aisles, products, cartDots,

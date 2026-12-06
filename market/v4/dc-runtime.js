@@ -59,7 +59,7 @@
     if (a.nodeType === 3) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
     Array.prototype.slice.call(a.attributes).forEach(function (at) { if (!b.hasAttribute(at.name)) a.removeAttribute(at.name); });
     Array.prototype.forEach.call(b.attributes, function (at) { if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value); });
-    if (a.tagName === 'INPUT' && a.type !== 'checkbox' && a.value !== (b.getAttribute('value') || '')) a.value = b.getAttribute('value') || '';
+    if (a.tagName === 'INPUT' && a.type !== 'checkbox' && b.hasAttribute('value') && a.value !== b.getAttribute('value')) a.value = b.getAttribute('value');
     a._h = b._h; bind(a);
     var ac = Array.prototype.slice.call(a.childNodes), bc = Array.prototype.slice.call(b.childNodes);
     for (var i = 0; i < bc.length; i++) {

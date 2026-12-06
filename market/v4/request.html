@@ -88,10 +88,11 @@ button,input{font-family:inherit}
 <div style="display: flex; flex-direction: column; gap: 4px"><label for="c-org" style="font-size: 14px; font-weight: 700">ארגון</label><input id="c-org" type="text" autocomplete="organization" style="height: 50px; border: 2px solid #D9DCE3; border-radius: 14px; padding: 0 12px; font-size: 16px; background: #FFFFFF; color: #111318"></div>
 </div>
 <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #3A3D46; min-height: 44px">
-<input type="checkbox" style="width: 22px; height: 22px; margin: 1px 0 0; flex: 0 0 22px; accent-color: #5B2EFF">
+<input id="c-ok" type="checkbox" style="width: 22px; height: 22px; margin: 1px 0 0; flex: 0 0 22px; accent-color: #5B2EFF">
 <span>אני מאשר/ת שהפרטים יגיעו למטוב מכירות ולספקים של הפתרונות שבחרתי, רק כדי ליצור איתי קשר לגביהם. בלי רשימות תפוצה.</span>
 </label>
-<button type="button" onClick="{{send}}" style="min-height: 58px; border-radius: 16px; border: none; background: #5B2EFF; color: #FFFFFF; font-size: 18px; font-weight: 900; cursor: pointer">שליחת הבקשה</button>
+<sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 700; color: #C62828">{{err}}</span></sc-if>
+<button type="button" onClick="{{send}}" style="min-height: 58px; border-radius: 16px; border: none; background: #5B2EFF; color: #FFFFFF; font-size: 18px; font-weight: 900; cursor: pointer">{{sendLabel}}</button>
 </section>
 </sc-if>
 
@@ -118,6 +119,25 @@ button,input{font-family:inherit}
 <script src="dc-runtime.js"></script>
 <script>
 
+
+// שליחת ליד למייל (דרך FormSubmit)
+const MIT_TO = 'talya@mituvforsales.co.il';
+function mitVal(id) { const el = document.getElementById(id); return el ? (el.type === 'checkbox' ? el.checked : el.value.trim()) : ''; }
+function mitCheck(p) {
+  if (!mitVal(p + '-name')) return 'נא למלא שם מלא';
+  const mail = mitVal(p + '-mail'), phone = mitVal(p + '-phone');
+  if (!mail && !phone) return 'נא למלא מייל או טלפון, כדי שנוכל לחזור אליכם';
+  if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return 'כתובת המייל לא נראית תקינה';
+  if (!mitVal(p + '-ok')) return 'נא לסמן את תיבת האישור';
+  return '';
+}
+function mitSend(subject, fields) {
+  const body = Object.assign({ _subject: subject, _template: 'table', _captcha: 'false' }, fields);
+  return fetch('https://formsubmit.co/ajax/' + MIT_TO, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body)
+  }).then((r) => { if (!r.ok) throw new Error('send'); return r.json(); });
+}
+function mitNow() { const d = new Date(); return d.toLocaleDateString('he-IL') + ' ' + d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }); }
 class Component extends DCLogic {
   renderVals() {
     const st = this.state || {};
@@ -157,7 +177,27 @@ class Component extends DCLogic {
       items, modes,
       countLine: nText,
       notSent: !st.sent, sent: !!st.sent,
-      send: () => this.setState({ sent: true }),
+      hasErr: !!st.err, err: st.err || '',
+      sendLabel: st.busy ? 'שולחים...' : 'שליחת הבקשה',
+      send: () => {
+        if (st.busy) return;
+        if (!n) { this.setState({ err: 'עוד לא בחרת פתרונות. חזרו לעולמות וסמנו "מעניין אותי".' }); return; }
+        const e = mitCheck('c'); if (e) { this.setState({ err: e }); return; }
+        this.setState({ busy: true, err: '' });
+        const names = list.map((x) => x.title);
+        mitSend('ליד חדש בנושא: ' + names.join(', '), {
+          'סוג פנייה': 'בקשת מידע על פתרונות',
+          'פתרונות שנבחרו': list.map((x) => x.title + (x.v || x.p ? ' (' + [x.v ? 'יצרן: ' + x.v : '', x.p ? 'שותף: ' + x.p : ''].filter(Boolean).join(', ') + ')' : '')).join(' | '),
+          'איך להמשיך': { meet: 'פגישת ייעוץ של 30 דקות', call: 'שיחה קצרה', mail: 'מייל מקדים' }[mode],
+          'שם מלא': mitVal('c-name'), 'תפקיד': mitVal('c-role'), 'ארגון': mitVal('c-org'),
+          'מייל': mitVal('c-mail'), 'טלפון': mitVal('c-phone'),
+          'נציגה': repName || 'ללא (קישור כללי)', 'אישור יצירת קשר': 'כן', 'תאריך ושעה': mitNow(),
+          email: mitVal('c-mail') || undefined
+        }).then(() => {
+          try { localStorage.setItem('mit-cart', '[]'); } catch (x) {}
+          this.setState({ sent: true, busy: false });
+        }).catch(() => this.setState({ busy: false, err: 'השליחה לא הצליחה. בדקו את החיבור לאינטרנט ונסו שוב.' }));
+      },
       hasRep: !!repName, repName, repInitial: repName ? repName.charAt(0) : '',
       doneLine: (repName ? repName + ' ' : '') + (mode === 'mail' ? (repName ? 'תשלח לכם מייל מקדים על ' : 'מייל מקדים על ') + nText + (repName ? '.' : ' בדרך אליכם.') : (repName ? 'תחזור אליכם ' : 'נחזור אליכם ') + modeText + ' על ' + nText + '.'),
       doneBoxes: list.map((x, k) => boxCss(x.bg, k)),
