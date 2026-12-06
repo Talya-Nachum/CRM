@@ -25,7 +25,6 @@ body{margin:0;background:#EEF0F3}
 a{color:#111318}a:hover{color:#5B2EFF}
 button,input{font-family:inherit}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
-@media (min-width: 601px){.aisles{flex-wrap:wrap;overflow:visible !important}}
 @media (max-width: 600px){.bento{grid-template-columns:repeat(2,minmax(0,1fr)) !important;grid-template-rows:none !important}.bento>button{grid-column:span 1 !important;grid-row:span 1 !important;min-height:104px}.bento>button:first-child{grid-column:span 2 !important}}
 @keyframes beam{0%{top:4%}50%{top:90%}100%{top:4%}}
 @media (prefers-reduced-motion: reduce){.beam{animation:none !important}}
@@ -107,16 +106,16 @@ button,input{font-family:inherit}
 </div>
 </section>
 
-<nav class="aisles" aria-label="עולמות" style="max-width: 1320px; margin: 22px auto 0; padding: 0 24px; display: flex; gap: 10px; overflow-x: auto">
+<nav class="aisles" aria-label="עולמות" style="max-width: 1320px; margin: 22px auto 0; padding: 0 24px 4px; display: flex; gap: 8px; overflow-x: auto; align-items: stretch">
 <sc-for list="{{aisles}}" as="a" hint-placeholder-count="8">
 <button type="button" onClick="{{a.pick}}" style="{{a.style}}">
 <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; opacity: 0.8">{{a.num}}</span>
-<span style="font-size: 15px; font-weight: 800; white-space: nowrap">{{a.name}}</span>
+<span style="font-size: 14px; font-weight: 800; white-space: nowrap">{{a.name}}</span>
 </button>
 </sc-for>
-<button type="button" onClick="{{openAsk}}" style="flex: 0 0 auto; margin-right: auto; min-height: 56px; padding: 6px 16px; border-radius: 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; background: #FFFFFF; color: #111318; border: 2px dashed #111318">
-<span style="display: flex; flex-direction: column; align-items: flex-start"><span style="font-size: 15px; font-weight: 800; white-space: nowrap">לא מצאת את מה שחיפשת?</span><span style="font-size: 12px; color: #5A5E6A; white-space: nowrap">כתבו לנו, ונמצא בשבילכם</span></span>
-<span style="width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; background: #5B2EFF; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></span>
+<button type="button" onClick="{{openAsk}}" style="flex: 0 0 auto; margin-right: auto; min-height: 56px; padding: 6px 12px; border-radius: 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; background: #FFFFFF; color: #111318; border: 2px dashed #111318">
+<span style="font-size: 14px; font-weight: 800; white-space: nowrap">לא מצאת את מה שחיפשת?</span>
+<span style="width: 26px; height: 26px; flex: 0 0 26px; border-radius: 50%; background: #5B2EFF; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></span>
 </button>
 </nav>
 
@@ -303,7 +302,7 @@ class Component extends DCLogic {
     });
     const aisles = D.map((w, i) => ({
       num: w.code, name: w.name,
-      style: 'flex: 0 0 auto; min-height: 56px; padding: 6px 16px; border-radius: 14px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; cursor: pointer; ' + (i === sel ? 'background: ' + w.bg + '; color: ' + w.fg + '; border: 2px solid #111318' : 'background: #FFFFFF; color: #111318; border: 2px solid #D9DCE3'),
+      style: 'flex: 0 0 auto; min-height: 56px; padding: 6px 12px; border-radius: 14px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; cursor: pointer; ' + (i === sel ? 'background: ' + w.bg + '; color: ' + w.fg + '; border: 2px solid #111318' : 'background: #FFFFFF; color: #111318; border: 2px solid #D9DCE3'),
       pick: () => this.setState({ sel: i })
     }));
     const cur = D[sel];
