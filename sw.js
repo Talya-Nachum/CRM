@@ -1,5 +1,5 @@
 /* עובד ברקע: שומר עותק של האפליקציה כדי שתיפתח מהר וגם בלי אינטרנט */
-var CACHE = 'yoman-shaot-v1';
+var CACHE = 'yoman-shaot-v2';
 var FILES = ['./', './index.html', './style.css', './app.js', './holidays.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 

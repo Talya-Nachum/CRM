@@ -631,3 +631,10 @@
     renderAll();
   }, 30000);
 })();
+
+// תזכורות לטלפון
+(function () {
+  var d = document.getElementById('reminders');
+  document.getElementById('remBtn').addEventListener('click', function () { d.showModal(); });
+  document.getElementById('remClose').addEventListener('click', function () { d.close(); });
+})();

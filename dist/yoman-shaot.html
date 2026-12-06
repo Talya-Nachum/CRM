@@ -358,6 +358,15 @@ button { cursor: pointer; }
 .sum-empty { font-size: 15px; color: var(--muted); text-align: center; padding: 8px; }
 #sumEdit[hidden] { display: none; }
 
+/* תזכורות לטלפון */
+.rem-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rem-list li { display: flex; gap: 12px; align-items: baseline; padding: 8px 12px; border-radius: 12px; background: #FAF9FF; border: 2px solid var(--line); font-size: 16px; }
+.rem-list b { min-width: 52px; font-size: 18px; }
+a.outline-btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.rem-more summary { cursor: pointer; font-weight: 600; color: var(--accent); min-height: 44px; display: flex; align-items: center; }
+.rem-more { display: flex; flex-direction: column; }
+.rem-g { display: flex; align-items: center; min-height: 44px; padding: 0 12px; margin-top: 6px; border-radius: 12px; border: 2px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; }
+
 </style>
 </head>
 <body>
@@ -423,6 +432,7 @@ button { cursor: pointer; }
         <button type="button" class="ghost-btn" id="deleteBtn" hidden>מחיקת היום</button>
       </div>
       <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <button type="button" class="link-btn center" id="remBtn">⏰ תזכורות לטלפון</button>
     </section>
   </div>
 
@@ -522,6 +532,30 @@ button { cursor: pointer; }
     <button type="button" class="outline-btn filled" id="sumClose">מעולה, תודה</button>
     <button type="button" class="outline-btn" id="sumEdit">תיקון השעות של היום הזה</button>
     <button type="button" class="link-btn center" id="sumReopen" hidden>סגרתי בטעות – פתיחת היום מחדש</button>
+  </div>
+</dialog>
+
+<dialog id="reminders" class="sheet">
+  <div class="sheet-body">
+    <h2 class="display block-title">תזכורות לטלפון</h2>
+    <p class="ask-text">בכל יום א׳–ה׳ הטלפון יקפוץ עם תזכורת:</p>
+    <ul class="rem-list">
+      <li><b>9:00</b><span>להפעיל</span></li>
+      <li><b>12:00</b><span>לכבות (הפסקה)</span></li>
+      <li><b>14:00</b><span>להפעיל</span></li>
+      <li><b>16:00</b><span>לכבות (סוף היום)</span></li>
+    </ul>
+    <a class="outline-btn filled rem-main" href="reminders.ics">הוספת כל התזכורות ליומן</a>
+    <p class="muted small">באייפון: לוחצים על הכפתור ואז על „הוספת הכל”.</p>
+    <details class="rem-more">
+      <summary>יש לך אנדרואיד עם יומן גוגל? הוספה אחת־אחת</summary>
+      <p class="muted small">לוחצים על כל שורה, ובדף שנפתח לוחצים „שמירה”.</p>
+      <a class="rem-g" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%D7%9C%D7%94%D7%A4%D7%A2%D7%99%D7%9C+%D7%90%D7%AA+%D7%94%D7%A9%D7%A2%D7%95%D7%9F+%E2%8F%B1&amp;dates=20261206T090000%2F20261206T090500&amp;ctz=Asia%2FJerusalem&amp;recur=RRULE%3AFREQ%3DWEEKLY%3BBYDAY%3DSU%2CMO%2CTU%2CWE%2CTH&amp;details=%D7%9C%D7%A4%D7%AA%D7%99%D7%97%D7%AA+%D7%94%D7%A9%D7%A2%D7%95%D7%9F%3A+https%3A%2F%2Ftalya-nachum.github.io%2FCRM%2F" target="_blank" rel="noopener">9:00 · להפעיל</a>
+      <a class="rem-g" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%D7%9C%D7%9B%D7%91%D7%95%D7%AA+%D7%90%D7%AA+%D7%94%D7%A9%D7%A2%D7%95%D7%9F+%E2%80%93+%D7%94%D7%A4%D7%A1%D7%A7%D7%94+%E2%8F%B8&amp;dates=20261206T120000%2F20261206T120500&amp;ctz=Asia%2FJerusalem&amp;recur=RRULE%3AFREQ%3DWEEKLY%3BBYDAY%3DSU%2CMO%2CTU%2CWE%2CTH&amp;details=%D7%9C%D7%A4%D7%AA%D7%99%D7%97%D7%AA+%D7%94%D7%A9%D7%A2%D7%95%D7%9F%3A+https%3A%2F%2Ftalya-nachum.github.io%2FCRM%2F" target="_blank" rel="noopener">12:00 · לכבות (הפסקה)</a>
+      <a class="rem-g" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%D7%9C%D7%94%D7%A4%D7%A2%D7%99%D7%9C+%D7%90%D7%AA+%D7%94%D7%A9%D7%A2%D7%95%D7%9F+%D7%A9%D7%95%D7%91+%E2%8F%B1&amp;dates=20261206T140000%2F20261206T140500&amp;ctz=Asia%2FJerusalem&amp;recur=RRULE%3AFREQ%3DWEEKLY%3BBYDAY%3DSU%2CMO%2CTU%2CWE%2CTH&amp;details=%D7%9C%D7%A4%D7%AA%D7%99%D7%97%D7%AA+%D7%94%D7%A9%D7%A2%D7%95%D7%9F%3A+https%3A%2F%2Ftalya-nachum.github.io%2FCRM%2F" target="_blank" rel="noopener">14:00 · להפעיל</a>
+      <a class="rem-g" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%D7%9C%D7%9B%D7%91%D7%95%D7%AA+%D7%90%D7%AA+%D7%94%D7%A9%D7%A2%D7%95%D7%9F+%E2%80%93+%D7%A1%D7%95%D7%A3+%D7%94%D7%99%D7%95%D7%9D+%E2%8F%B9&amp;dates=20261206T160000%2F20261206T160500&amp;ctz=Asia%2FJerusalem&amp;recur=RRULE%3AFREQ%3DWEEKLY%3BBYDAY%3DSU%2CMO%2CTU%2CWE%2CTH&amp;details=%D7%9C%D7%A4%D7%AA%D7%99%D7%97%D7%AA+%D7%94%D7%A9%D7%A2%D7%95%D7%9F%3A+https%3A%2F%2Ftalya-nachum.github.io%2FCRM%2F" target="_blank" rel="noopener">16:00 · לכבות (סוף היום)</a>
+    </details>
+    <button type="button" class="ghost-btn neutral" id="remClose">סגירה</button>
   </div>
 </dialog>
 
@@ -1312,6 +1346,13 @@ button { cursor: pointer; }
     }
     renderAll();
   }, 30000);
+})();
+
+// תזכורות לטלפון
+(function () {
+  var d = document.getElementById('reminders');
+  document.getElementById('remBtn').addEventListener('click', function () { d.showModal(); });
+  document.getElementById('remClose').addEventListener('click', function () { d.close(); });
 })();
 
 </script>

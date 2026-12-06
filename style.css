@@ -342,3 +342,12 @@ button { cursor: pointer; }
 .sum-holiday[hidden] { display: none; }
 .sum-empty { font-size: 15px; color: var(--muted); text-align: center; padding: 8px; }
 #sumEdit[hidden] { display: none; }
+
+/* תזכורות לטלפון */
+.rem-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rem-list li { display: flex; gap: 12px; align-items: baseline; padding: 8px 12px; border-radius: 12px; background: #FAF9FF; border: 2px solid var(--line); font-size: 16px; }
+.rem-list b { min-width: 52px; font-size: 18px; }
+a.outline-btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.rem-more summary { cursor: pointer; font-weight: 600; color: var(--accent); min-height: 44px; display: flex; align-items: center; }
+.rem-more { display: flex; flex-direction: column; }
+.rem-g { display: flex; align-items: center; min-height: 44px; padding: 0 12px; margin-top: 6px; border-radius: 12px; border: 2px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; }
