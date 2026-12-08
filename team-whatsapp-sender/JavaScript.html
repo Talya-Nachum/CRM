@@ -1,6 +1,7 @@
 <script>
   var personInfo = null;
   var allTemplates = [];
+  var baseTitle = document.title;
 
   document.addEventListener('DOMContentLoaded', function () {
     google.script.run.withSuccessHandler(function (info) {
@@ -51,6 +52,8 @@
   }
 
   function renderEntries(entries) {
+    updateTabBadge_(entries);
+
     var list = document.getElementById('entriesList');
     list.innerHTML = '';
 
@@ -91,6 +94,14 @@
       row.querySelector('.btn-delete').addEventListener('click', function () { onDelete(entry.id); });
       list.appendChild(row);
     });
+  }
+
+  // מספר תשובות שטרם טופלו (יש להן תשובה, אבל עוד לא "שמירה"/"מחיקה") -
+  // מוצג בכותרת הכרטיסייה (טאב הדפדפן) כדי שאפשר יהיה לזכור להסתכל גם
+  // בלי להיות בטאב הזה ממש ("בקשה מפורשת", 08/12).
+  function updateTabBadge_(entries) {
+    var unread = entries.filter(function (e) { return !!e.replyText; }).length;
+    document.title = unread ? '(' + unread + ') ' + baseTitle : baseTitle;
   }
 
   // זיהוי "רך" של תשובת כפתור (מגיעה כבר נקייה מהשרת, בלי JSON) - פשוט
