@@ -52,7 +52,8 @@ const INFORU_RELAY_URLS_ = [
   'https://script.google.com/macros/s/AKfycbyPIEAbTbwoxLbjtKs_V3czxUs8C6Ia80dZdLKmtNb2eElCtNNXSidx8otCdjiCyllJ/exec', // IBM Bob
   'https://script.google.com/macros/s/AKfycbxdNp9js_GkaPCxi27yVqLdXnMUJWJLcJWy4fEauzpK5VrQTa-JbFiOYeKiJTl1qt6L/exec', // IBM - Raise a Glass. Lower the Risk
   'https://da97150d0468ed568f2dff61f1d478.49.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/27/workflows/46c4c60dbe274325b5fb6930bf8bfb44/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=g2XY0y4BP6-4cqBoj7hyKOUgKXKRo_eGUfDhqI3hUow', // CRM Power Automate - קליטת תשובות
-  'https://script.google.com/macros/s/AKfycbzLCiVzT5Zwbx_L4COFIs_3tzjBu416Rz2ptBPx8F9c3Tboxg4V_UW4tcgMq1ZqAWf4/exec' // Bynet x Camunda
+  'https://script.google.com/macros/s/AKfycbzLCiVzT5Zwbx_L4COFIs_3tzjBu416Rz2ptBPx8F9c3Tboxg4V_UW4tcgMq1ZqAWf4/exec', // Bynet x Camunda
+  'https://script.google.com/macros/s/AKfycbw7lZcjrxrGdm3eJABTlc1eD2SCwAWdrSEsXcswRQQfpzDXNcKVi_84Wqzuq3jSwPkn/exec' // Team WhatsApp Sender (חגית/שירלי/עדנה/פינצי)
 ];
 const DEFAULT_TEMPLATE_ID = '267627';
 
