@@ -1,0 +1,159 @@
+<script>
+  var personInfo = null;
+  var allTemplates = [];
+
+  document.addEventListener('DOMContentLoaded', function () {
+    google.script.run.withSuccessHandler(function (info) {
+      personInfo = info;
+      if (!info.valid) {
+        document.getElementById('deniedScreen').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('appScreen').classList.remove('hidden');
+      document.getElementById('personNameLabel').textContent = info.displayName;
+
+      loadTemplates();
+      loadEntries();
+      // רענון תשובות אוטומטי כל 10 שניות - בלי זה תשובות נכנסות לא היו
+      // מופיעות עד רענון ידני של הדף (אותו דפוס בדיוק כמו דשבורדי הלידים).
+      setInterval(loadEntries, 10000);
+
+      document.getElementById('sendForm').addEventListener('submit', onSend);
+    }).withFailureHandler(showError).getPersonInfo(CURRENT_USER_KEY);
+  });
+
+  function loadTemplates() {
+    google.script.run.withSuccessHandler(function (templates) {
+      allTemplates = templates;
+      var select = document.getElementById('f_template');
+      select.innerHTML = '';
+      templates.forEach(function (t) {
+        var opt = document.createElement('option');
+        opt.value = t.templateId;
+        opt.textContent = t.name + (personInfo.isAdmin ? ' (' + t.person + ')' : '');
+        select.appendChild(opt);
+      });
+
+      var note = document.getElementById('noTemplatesNote');
+      var sendBtn = document.getElementById('sendBtn');
+      if (!templates.length) {
+        note.textContent = 'אין עדיין תבניות משויכות - להוסיף בטאב "תבניות" בגיליון (עמודת "שם" = ' + personInfo.displayName + ')';
+        sendBtn.disabled = true;
+      } else {
+        note.textContent = '';
+        sendBtn.disabled = false;
+      }
+    }).withFailureHandler(showError).getTemplates(CURRENT_USER_KEY);
+  }
+
+  function loadEntries() {
+    google.script.run.withSuccessHandler(renderEntries).withFailureHandler(showError).getEntries(CURRENT_USER_KEY);
+  }
+
+  function renderEntries(entries) {
+    var list = document.getElementById('entriesList');
+    list.innerHTML = '';
+
+    if (!entries.length) {
+      list.innerHTML = '<div class="empty">אין עדיין שליחות</div>';
+      return;
+    }
+
+    entries.forEach(function (entry) {
+      var row = document.createElement('div');
+      row.className = 'reply-row';
+
+      var sentByBadge = personInfo.isAdmin ? '<span class="sent-by">' + escapeHtml(entry.sentBy) + '</span>' : '';
+
+      var replyHtml;
+      if (!entry.replyText) {
+        replyHtml = '<div class="text pending">ממתין לתשובה...</div>';
+      } else if (isLikelyButtonReply_(entry.replyText)) {
+        replyHtml = '<div class="text button-reply">' + escapeHtml(entry.replyText) + '</div>';
+      } else {
+        replyHtml = '<div class="text">' + escapeHtml(entry.replyText) + '</div>';
+      }
+
+      row.innerHTML =
+        '<div class="reply-main">' +
+          '<span class="who">' + escapeHtml(entry.contactName) +
+            '<span class="phone">' + escapeHtml(entry.phone) + '</span>' + sentByBadge + '</span>' +
+          '<div class="meta">תבנית: ' + escapeHtml(entry.templateName) + '</div>' +
+          replyHtml +
+          '<div class="when">נשלח: ' + escapeHtml(entry.sentAt) + (entry.replyAt ? ' · נענה: ' + escapeHtml(entry.replyAt) : '') + '</div>' +
+        '</div>' +
+        '<div class="reply-actions">' +
+          '<button type="button" class="btn btn-small btn-save" data-id="' + entry.id + '">שמירה</button>' +
+          '<button type="button" class="btn btn-small btn-delete" data-id="' + entry.id + '">מחיקה</button>' +
+        '</div>';
+
+      row.querySelector('.btn-save').addEventListener('click', function () { onArchive(entry.id); });
+      row.querySelector('.btn-delete').addEventListener('click', function () { onDelete(entry.id); });
+      list.appendChild(row);
+    });
+  }
+
+  // זיהוי "רך" של תשובת כפתור (מגיעה כבר נקייה מהשרת, בלי JSON) - פשוט
+  // אין לנו דרך ודאית להבדיל מצד הלקוח, אז זו רק הדגשה ויזואלית, לא לוגיקה.
+  function isLikelyButtonReply_(text) {
+    return text.length <= 40 && !/[.?!]\s*$/.test(text);
+  }
+
+  function onSend(evt) {
+    evt.preventDefault();
+    var contactName = document.getElementById('f_contactName').value.trim();
+    var phone = document.getElementById('f_phone').value.trim();
+    var templateId = document.getElementById('f_template').value;
+
+    var btn = document.getElementById('sendBtn');
+    btn.disabled = true;
+    btn.textContent = 'שולח...';
+
+    google.script.run
+      .withSuccessHandler(function () {
+        btn.disabled = false;
+        btn.textContent = '💬 שליחה';
+        document.getElementById('sendForm').reset();
+        showToast('נשלח בהצלחה');
+        loadEntries();
+      })
+      .withFailureHandler(function (err) {
+        btn.disabled = false;
+        btn.textContent = '💬 שליחה';
+        showError(err);
+      })
+      .sendPersonalWhatsApp(CURRENT_USER_KEY, contactName, phone, templateId);
+  }
+
+  function onArchive(id) {
+    google.script.run.withSuccessHandler(function () {
+      showToast('נשמר');
+      loadEntries();
+    }).withFailureHandler(showError).archiveEntry(id);
+  }
+
+  function onDelete(id) {
+    if (!confirm('למחוק את הרשומה הזו?')) return;
+    google.script.run.withSuccessHandler(function () {
+      showToast('נמחק');
+      loadEntries();
+    }).withFailureHandler(showError).deleteEntry(id);
+  }
+
+  function escapeHtml(str) {
+    if (str === undefined || str === null) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function showToast(text, isError) {
+    var toast = document.getElementById('toast');
+    toast.textContent = text;
+    toast.className = 'toast' + (isError ? ' error' : '');
+    toast.classList.remove('hidden');
+    setTimeout(function () { toast.classList.add('hidden'); }, 3000);
+  }
+
+  function showError(err) {
+    showToast(err.message || 'אירעה שגיאה', true);
+  }
+</script>

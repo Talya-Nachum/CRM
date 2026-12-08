@@ -1,0 +1,105 @@
+<style>
+  :root {
+    --ink: #121826;
+    --navy-900: #16213a;
+    --navy-800: #1c2a49;
+    --paper: #f2f4f9;
+    --surface: #ffffff;
+    --border: #dfe3ec;
+    --muted: #6b7284;
+    --gold-600: #b9862a;
+    --gold-700: #9c6f1f;
+    --gold-100: #f6ecd7;
+    --green: #1f8f5c;
+    --red: #a3312a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", Arial, "Helvetica Neue", sans-serif;
+    padding: 0 28px 40px;
+  }
+  .hidden { display: none !important; }
+
+  header {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 22px 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  header svg { width: 30px; height: 30px; flex-shrink: 0; }
+  header .titles { display: flex; flex-direction: column; line-height: 1.2; }
+  header .titles .name { font-size: 18px; font-weight: 700; }
+  header .titles .sub { font-size: 12.5px; color: var(--muted); }
+
+  main { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+  }
+  .card h2 { margin: 0 0 14px; font-size: 15px; font-weight: 700; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .field input, .field select {
+    font-family: inherit; font-size: 14px; padding: 10px 12px;
+    border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    width: 100%;
+  }
+  .row2 { display: flex; gap: 12px; }
+  .row2 > .field { flex: 1; min-width: 0; }
+
+  .btn {
+    padding: 10px 18px; border-radius: 9px; border: none; font-size: 14px;
+    font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-send { background: var(--green); color: #fff; width: 100%; margin-top: 4px; }
+  .btn-small { padding: 6px 12px; font-size: 12.5px; border-radius: 7px; }
+  .btn-save { background: var(--gold-100); color: var(--gold-700); }
+  .btn-delete { background: #fbe3e1; color: var(--red); }
+
+  .reply-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 0; border-bottom: 1px solid #eceef3;
+  }
+  .reply-row:last-child { border-bottom: none; }
+  .reply-main { flex: 1; min-width: 0; }
+  .reply-main .who { font-size: 13.5px; font-weight: 700; }
+  .reply-main .phone { font-size: 11.5px; color: var(--muted); margin-inline-start: 6px; font-weight: 400; }
+  .reply-main .sent-by {
+    font-size: 11px; color: var(--gold-700); background: var(--gold-100);
+    padding: 1px 8px; border-radius: 999px; margin-inline-start: 6px; font-weight: 600;
+  }
+  .reply-main .meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .reply-main .text { font-size: 13px; margin-top: 5px; }
+  .reply-main .text.button-reply {
+    display: inline-block; background: var(--gold-100); color: var(--gold-700);
+    padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 12px;
+  }
+  .reply-main .text.pending { color: var(--muted); font-style: italic; }
+  .reply-main .when { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .reply-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 0; }
+  .note { font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 10px; }
+
+  .denied { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--paper); }
+  .denied-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px 30px; max-width: 360px; text-align: center; }
+  .denied-box h2 { margin: 0 0 8px; }
+  .denied-box p { color: var(--muted); font-size: 13.5px; margin: 0; }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--navy-900); color: #fff; padding: 10px 18px; border-radius: 8px;
+    font-size: 13px; z-index: 100;
+  }
+  .toast.error { background: var(--red); }
+</style>

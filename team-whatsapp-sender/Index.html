@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Stylesheet'); ?>
+</head>
+<body>
+  <script>
+    // מגיע מ-doGet (Code.gs) - מזהה את בעלת הקישור (?user=...) בלי צורך
+    // בהתחברות/סיסמה, בדיוק כמו שאר הדשבורדים של מיטוב.
+    var CURRENT_USER_KEY = '<?= userKey ?>';
+  </script>
+
+  <div id="deniedScreen" class="denied hidden">
+    <div class="denied-box">
+      <h2>קישור לא מוכר</h2>
+      <p>הקישור הזה לא משויך לאף אחת מהצוות. אפשר לבדוק עם טליה את הקישור הנכון.</p>
+    </div>
+  </div>
+
+  <div id="appScreen" class="hidden">
+    <header>
+      <svg viewBox="0 0 64 64" fill="none">
+        <path d="M32 4 A28 28 0 0 1 58.5 25 L44 25 A14 14 0 0 0 32 18 Z" fill="#159aa8"/>
+        <path d="M58.5 25 A28 28 0 0 1 48 54 L40 42 A14 14 0 0 0 44 25 Z" fill="#1fc2c9"/>
+        <path d="M48 54 A28 28 0 0 1 16 54 L24 42 A14 14 0 0 0 40 42 Z" fill="#f4a828"/>
+        <path d="M16 54 A28 28 0 0 1 5.5 25 L20 25 A14 14 0 0 0 24 42 Z" fill="#ef8a1e"/>
+        <path d="M5.5 25 A28 28 0 0 1 32 4 L32 18 A14 14 0 0 0 20 25 Z" fill="#159aa8"/>
+        <path d="M17 30 L26 40 L47 17" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <div class="titles">
+        <span class="name" id="personNameLabel">—</span>
+        <span class="sub">מיטוב מכירות · ממשק אישי לשליחת וואטסאפ</span>
+      </div>
+    </header>
+
+    <main>
+      <div class="card" id="sendCard">
+        <h2>שליחה חדשה</h2>
+        <form id="sendForm">
+          <div class="row2">
+            <div class="field">
+              <label>שם איש קשר</label>
+              <input type="text" id="f_contactName" placeholder="לדוגמה: דנה לוי" required>
+            </div>
+            <div class="field">
+              <label>מספר טלפון</label>
+              <input type="tel" id="f_phone" placeholder="05X-XXXXXXX" required>
+            </div>
+          </div>
+          <div class="field">
+            <label>תבנית</label>
+            <select id="f_template" required></select>
+          </div>
+          <button type="submit" class="btn btn-send" id="sendBtn">💬 שליחה</button>
+        </form>
+        <div class="note" id="noTemplatesNote"></div>
+      </div>
+
+      <div class="card">
+        <h2>תשובות שהתקבלו</h2>
+        <div id="entriesList"></div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <?!= include('JavaScript'); ?>
+</body>
+</html>
