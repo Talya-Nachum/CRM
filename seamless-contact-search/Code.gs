@@ -20,6 +20,8 @@ var SEARCH_RESULT_LIMIT = 5; // כל תוצאת חיפוש צורכת קרדיט
 var COMPANY_MAP_SHEET_NAME = 'מיפוי חברות';
 var ROLE_MAP_SHEET_NAME = 'מיפוי תפקידים';
 var LOG_SHEET_NAME = 'יומן חיפושים';
+var CACHE_SHEET_NAME = 'אנשי קשר שנחשפו';
+var CACHE_FIELDS = ['searchResultId', 'fullName', 'jobTitle', 'companyName', 'email', 'emailConfidence', 'emailStatus', 'phone', 'phoneType', 'city', 'state', 'revealedAt'];
 
 // ברירת מחדל לדוגמה - הלקוחה מוסיפה שורות בעצמה בגיליון בהמשך, בדיוק כמו
 // רשימת הסטטוסים/תבניות בדשבורדי הלידים (אין כפתור ניהול בממשק בכוונה).
@@ -93,6 +95,13 @@ function ensureSheetsLocked_() {
       .setValues([['תאריך', 'פעולה', 'שאילתה', 'שם שנמצא', 'תוצאות']])
       .setFontWeight('bold').setBackground('#181a2e').setFontColor('#ffffff');
     logSheet.setFrozenRows(1);
+  }
+
+  var cacheSheet = ss.getSheetByName(CACHE_SHEET_NAME);
+  if (!cacheSheet) {
+    cacheSheet = ss.insertSheet(CACHE_SHEET_NAME);
+    cacheSheet.getRange(1, 1, 1, CACHE_FIELDS.length).setValues([CACHE_FIELDS]).setFontWeight('bold');
+    cacheSheet.setFrozenRows(1);
   }
 }
 
@@ -208,6 +217,10 @@ function searchContacts(freeText) {
  */
 function revealContact(searchResultId, displayLabel) {
   ensureSheets_();
+
+  var cached = getCachedContact_(searchResultId);
+  if (cached) return cached;
+
   var started = seamlessFetch_(SEAMLESS_RESEARCH_SINGLE_URL, { searchResultId: searchResultId });
   var requestId = started.requestId || (started.data && started.data[0] && started.data[0].requestId);
   if (!requestId) throw new Error('לא התקבל מזהה בקשה מ-Seamless');
@@ -221,16 +234,17 @@ function revealContact(searchResultId, displayLabel) {
     var entry = pollResult.data && pollResult.data[0];
     if (!entry) continue;
 
-    if (entry.status === 'done') {
+    if (entry.status === 'done' || (entry.status === 'duplicate' && entry.contact)) {
+      var fields = contactToFields_(entry.contact);
       logReveal_(displayLabel);
-      return contactToFields_(entry.contact);
+      cacheContact_(searchResultId, fields);
+      return fields;
     }
-    if (entry.status === 'not found' || entry.status === 'missing' || entry.status === 'error') {
+    if (entry.status === 'not found' || entry.status === 'missing' || entry.status === 'error' || entry.status === 'duplicate') {
+      // 'duplicate' בלי contact מצורף אומר שסימלס כבר חקרו את איש הקשר הזה
+      // בעבר (אולי דרך חיפוש קודם שלנו) אבל לא שלחו הפעם את הפרטים עצמם -
+      // אם היה לנו קאש היינו כבר חוזרים ממנו למעלה, אז זו באמת תקלה/חוסר מידע.
       throw new Error('לא נמצאו פרטי קשר (סטטוס: ' + entry.status + ')');
-    }
-    if (entry.status === 'duplicate') {
-      logReveal_(displayLabel);
-      return contactToFields_(entry.contact);
     }
     // 'queued' / 'researching' - ממשיכים לנסות
   }
@@ -246,6 +260,41 @@ function seamlessPoll_(requestId) {
   var body = response.getContentText();
   if (code >= 400) throw new Error('שגיאת פולינג מ-Seamless (' + code + '): ' + body.slice(0, 300));
   return JSON.parse(body);
+}
+
+/**
+ * קאש מקומי של פרטים שכבר נחשפו (לפי searchResultId) - נבדק *לפני* כל פנייה
+ * לסימלס ב-revealContact. פותר שני דברים: (1) לא תלויים בהתנהגות הלא-עקבית
+ * של סימלס בבקשת חשיפה חוזרת לאותו איש קשר (לפעמים מחזירים "לא נמצא" בפעם
+ * השנייה), (2) חוסך קרדיטים אמיתיים - חשיפה חוזרת לאותו איש קשר היא בחינם.
+ */
+function getCachedContact_(searchResultId) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CACHE_SHEET_NAME);
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return null;
+
+  var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]) === String(searchResultId)) {
+      var row = sheet.getRange(i + 2, 1, 1, CACHE_FIELDS.length).getValues()[0];
+      var fields = {};
+      CACHE_FIELDS.forEach(function (key, idx) { fields[key] = row[idx]; });
+      delete fields.searchResultId;
+      delete fields.revealedAt;
+      return fields;
+    }
+  }
+  return null;
+}
+
+function cacheContact_(searchResultId, fields) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CACHE_SHEET_NAME);
+  var row = CACHE_FIELDS.map(function (key) {
+    if (key === 'searchResultId') return searchResultId;
+    if (key === 'revealedAt') return new Date();
+    return fields[key] || '';
+  });
+  sheet.appendRow(row);
 }
 
 function contactToFields_(contact) {
