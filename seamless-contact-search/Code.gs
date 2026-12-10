@@ -1,0 +1,322 @@
+/**
+ * חיפוש אנשי קשר B2B - כלי פנימי מעל ה-API הרשמי של Seamless.AI
+ * (ר' https://docs.seamless.ai - Contact Search API + Contact Research API).
+ *
+ * זרימה: תיבת חיפוש חופשית בעברית בתבנית "<תפקיד> של <חברה>" (למשל
+ * "CTO של תנובה") → חיפוש מועמדים (בלי פרטי קשר, רק רשימה) → בחירת מועמד
+ * → "חשיפת פרטים" (צורכת קרדיטים אמיתיים מהחשבון) → אימייל + טלפון.
+ *
+ * בכוונה בלי בינה מלאכותית/API נוסף לפענוח השאילתה (בקשה מפורשת של הלקוחה,
+ * 10/12 - לא רוצה חשבון/כרטיס אשראי נוסף) - הפענוח הוא חלוקה פשוטה לפי
+ * המילה "של", עם טבלאות מיפוי עברית→אנגלית שהלקוחה עורכת ישירות בגיליון
+ * (בדיוק כמו רשימת הסטטוסים/תבניות בדשבורדי הלידים).
+ */
+
+var SEAMLESS_SEARCH_URL = 'https://api.seamless.ai/api/client/v1/search/contacts';
+var SEAMLESS_RESEARCH_SINGLE_URL = 'https://api.seamless.ai/api/client/v1/contacts/research/single';
+var SEAMLESS_POLL_URL = 'https://api.seamless.ai/api/client/v1/contacts/research/poll';
+var SEARCH_RESULT_LIMIT = 5; // כל תוצאת חיפוש צורכת קרדיט - לא מגדילים בלי צורך
+
+var COMPANY_MAP_SHEET_NAME = 'מיפוי חברות';
+var ROLE_MAP_SHEET_NAME = 'מיפוי תפקידים';
+var LOG_SHEET_NAME = 'יומן חיפושים';
+
+// ברירת מחדל לדוגמה - הלקוחה מוסיפה שורות בעצמה בגיליון בהמשך, בדיוק כמו
+// רשימת הסטטוסים/תבניות בדשבורדי הלידים (אין כפתור ניהול בממשק בכוונה).
+var DEFAULT_COMPANY_MAP = [
+  ['תנובה', 'Tnuva'],
+  ['טבע', 'Teva Pharmaceutical'],
+  ['בנק הפועלים', 'Bank Hapoalim'],
+  ['בנק לאומי', 'Bank Leumi']
+];
+var DEFAULT_ROLE_MAP = [
+  ['מנכ"ל', 'CEO'],
+  ['סמנכ"ל כספים', 'CFO'],
+  ['סמנכ"ל שיווק', 'VP Marketing'],
+  ['סמנכ"ל טכנולוגיות', 'CTO'],
+  ['מנהל שיווק', 'Marketing Manager'],
+  ['מנהל מכירות', 'Sales Manager']
+];
+
+// מילים/ביטויים שנגררים בסוף השאילתה ("עם נייד" וכו') ולא חלק משם החברה -
+// מוסרים לפני החיפוש כדי שלא "יזהמו" את חיפוש שם החברה.
+var TRAILING_NOISE = ['עם נייד', 'עם טלפון', 'עם מייל', 'עם אימייל', 'בבקשה', 'תודה'];
+
+/* ============================== Web entry point ============================== */
+
+function doGet() {
+  ensureSheets_();
+  return HtmlService.createTemplateFromFile('Index')
+    .evaluate()
+    .setTitle('חיפוש אנשי קשר')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function include(filename) {
+  return HtmlService.createHtmlOutputFromFile(filename).getContent();
+}
+
+/* ============================== Sheets bootstrap ============================== */
+
+function ensureSheets_() {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    ensureSheetsLocked_();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function ensureSheetsLocked_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  var companySheet = ss.getSheetByName(COMPANY_MAP_SHEET_NAME);
+  if (!companySheet) {
+    companySheet = ss.insertSheet(COMPANY_MAP_SHEET_NAME);
+    companySheet.getRange(1, 1, 1, 2).setValues([['בעברית', 'שם ב-Seamless (אנגלית)']]).setFontWeight('bold');
+    companySheet.getRange(2, 1, DEFAULT_COMPANY_MAP.length, 2).setValues(DEFAULT_COMPANY_MAP);
+  }
+
+  var roleSheet = ss.getSheetByName(ROLE_MAP_SHEET_NAME);
+  if (!roleSheet) {
+    roleSheet = ss.insertSheet(ROLE_MAP_SHEET_NAME);
+    roleSheet.getRange(1, 1, 1, 2).setValues([['בעברית', 'תפקיד ב-Seamless (אנגלית)']]).setFontWeight('bold');
+    roleSheet.getRange(2, 1, DEFAULT_ROLE_MAP.length, 2).setValues(DEFAULT_ROLE_MAP);
+  }
+
+  var logSheet = ss.getSheetByName(LOG_SHEET_NAME);
+  if (!logSheet) {
+    logSheet = ss.insertSheet(LOG_SHEET_NAME);
+    logSheet.getRange(1, 1, 1, 5)
+      .setValues([['תאריך', 'פעולה', 'שאילתה', 'שם שנמצא', 'תוצאות']])
+      .setFontWeight('bold').setBackground('#181a2e').setFontColor('#ffffff');
+    logSheet.setFrozenRows(1);
+  }
+}
+
+function getMapFromSheet_(sheetName) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
+  var lastRow = sheet.getLastRow();
+  var map = {};
+  if (lastRow < 2) return map;
+  sheet.getRange(2, 1, lastRow - 1, 2).getValues().forEach(function (r) {
+    var key = String(r[0] || '').trim();
+    var value = String(r[1] || '').trim();
+    if (key && value) map[key] = value;
+  });
+  return map;
+}
+
+/* ============================== Query parsing ============================== */
+
+/**
+ * מחלקת שאילתה חופשית לתבנית "<תפקיד> של <חברה>" - המילה "של" היא המפריד
+ * היחיד (בכוונה, בלי בינה מלאכותית - ר' הערת הכותרת). אם "של" לא נמצא,
+ * כל הטקסט מתפרש כשם חברה בלי סינון תפקיד (פחות מדויק, אבל לא נכשל).
+ */
+function parseQuery_(text) {
+  var clean = String(text || '').trim();
+  var idx = clean.indexOf(' של ');
+  var role = '', company = clean;
+  if (idx !== -1) {
+    role = clean.slice(0, idx).trim();
+    company = clean.slice(idx + 4).trim();
+  }
+  TRAILING_NOISE.forEach(function (phrase) {
+    var re = new RegExp('\\s*' + phrase + '\\s*$');
+    company = company.replace(re, '').trim();
+  });
+  return { role: role, company: company };
+}
+
+function mapRole_(role) {
+  if (!role) return '';
+  var map = getMapFromSheet_(ROLE_MAP_SHEET_NAME);
+  return map[role] || role;
+}
+
+function mapCompany_(company) {
+  if (!company) return '';
+  var map = getMapFromSheet_(COMPANY_MAP_SHEET_NAME);
+  return map[company] || company;
+}
+
+/* ============================== Seamless API ============================== */
+
+function getSeamlessAuthHeader_() {
+  var key = (PropertiesService.getScriptProperties().getProperty('SEAMLESS_API_KEY') || '').trim();
+  if (!key) throw new Error('חסר מפתח SEAMLESS_API_KEY ב-Script Properties');
+  return key;
+}
+
+function seamlessFetch_(url, payload) {
+  var response = UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Token: getSeamlessAuthHeader_() },
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  });
+  var code = response.getResponseCode();
+  var body = response.getContentText();
+  if (code >= 400) {
+    throw new Error('שגיאה מ-Seamless (' + code + '): ' + body.slice(0, 300));
+  }
+  return JSON.parse(body);
+}
+
+/**
+ * חיפוש מועמדים (שלב 1) - מחזיר רשימה בלי אימייל/טלפון (אלה לא נחשפים
+ * בשלב הזה, ר' Contact Search API). כל תוצאה שמוחזרת צורכת קרדיט אחד,
+ * ולכן ה-limit מוגבל (SEARCH_RESULT_LIMIT).
+ */
+function searchContacts(freeText) {
+  ensureSheets_();
+  var parsed = parseQuery_(freeText);
+  var role = mapRole_(parsed.role);
+  var company = mapCompany_(parsed.company);
+
+  if (!company) throw new Error('לא זוהה שם חברה בשאילתה - צריך תבנית "תפקיד של חברה"');
+
+  var payload = { companyName: company, limit: SEARCH_RESULT_LIMIT };
+  if (role) payload.jobTitle = [role];
+
+  var result = seamlessFetch_(SEAMLESS_SEARCH_URL, payload);
+  var candidates = (result.data || []).map(function (c) {
+    return {
+      searchResultId: c.searchResultId,
+      fullName: c.fullName,
+      jobTitle: c.jobTitle,
+      companyName: c.companyName,
+      city: c.city,
+      state: c.state,
+      country: c.country
+    };
+  });
+
+  logSearch_(freeText, role, company, candidates.length);
+  return { candidates: candidates, roleUsed: role, companyUsed: company };
+}
+
+/**
+ * חשיפת פרטי קשר (שלב 2, "חשיפת פרטים" בממשק) - פנייה אסינכרונית: שולחים
+ * searchResultId, מקבלים requestId, ואז פולינג (בדיקה חוזרת) עד שהסטטוס
+ * "done" - לוקח בד"כ כמה שניות. צורכת קרדיטים אמיתיים (6 לכל איש קשר,
+ * אימייל+טלפון) - לכן זה שלב נפרד ומכוון, לא אוטומטי על כל תוצאות החיפוש.
+ */
+function revealContact(searchResultId, displayLabel) {
+  ensureSheets_();
+  var started = seamlessFetch_(SEAMLESS_RESEARCH_SINGLE_URL, { searchResultId: searchResultId });
+  var requestId = started.requestId || (started.data && started.data[0] && started.data[0].requestId);
+  if (!requestId) throw new Error('לא התקבל מזהה בקשה מ-Seamless');
+
+  var attempts = 0;
+  var maxAttempts = 15; // עד כ-30 שניות (2 שניות בין ניסיונות)
+  while (attempts < maxAttempts) {
+    Utilities.sleep(2000);
+    attempts++;
+    var pollResult = seamlessPoll_(requestId);
+    var entry = pollResult.data && pollResult.data[0];
+    if (!entry) continue;
+
+    if (entry.status === 'done') {
+      logReveal_(displayLabel);
+      return contactToFields_(entry.contact);
+    }
+    if (entry.status === 'not found' || entry.status === 'missing' || entry.status === 'error') {
+      throw new Error('לא נמצאו פרטי קשר (סטטוס: ' + entry.status + ')');
+    }
+    if (entry.status === 'duplicate') {
+      logReveal_(displayLabel);
+      return contactToFields_(entry.contact);
+    }
+    // 'queued' / 'researching' - ממשיכים לנסות
+  }
+  throw new Error('החשיפה לוקחת יותר זמן מהרגיל - נסי שוב בעוד רגע');
+}
+
+function seamlessPoll_(requestId) {
+  var response = UrlFetchApp.fetch(
+    SEAMLESS_POLL_URL + '?requestIds=' + encodeURIComponent(requestId),
+    { method: 'get', headers: { Token: getSeamlessAuthHeader_() }, muteHttpExceptions: true }
+  );
+  var code = response.getResponseCode();
+  var body = response.getContentText();
+  if (code >= 400) throw new Error('שגיאת פולינג מ-Seamless (' + code + '): ' + body.slice(0, 300));
+  return JSON.parse(body);
+}
+
+function contactToFields_(contact) {
+  contact = contact || {};
+  var loc = contact.contactLocation || {};
+  return {
+    fullName: contact.fullName || '',
+    jobTitle: contact.jobTitle || '',
+    companyName: contact.companyName || '',
+    email: contact.email || '',
+    emailConfidence: contact.email1TotalAI || '',
+    emailStatus: contact.email1EmailAI || '',
+    phone: contact.contactPhone1 || '',
+    phoneType: contact.contactPhone1DataType || '',
+    city: loc.city || '',
+    state: loc.stateAbbr || loc.state || ''
+  };
+}
+
+/* ============================== Usage log + stats ============================== */
+
+function logSearch_(query, role, company, resultCount) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LOG_SHEET_NAME);
+  sheet.appendRow([new Date(), 'חיפוש', query, role + ' / ' + company, resultCount]);
+}
+
+function logReveal_(displayLabel) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LOG_SHEET_NAME);
+  sheet.appendRow([new Date(), 'חשיפה', displayLabel || '', '', '']);
+}
+
+/**
+ * סטטיסטיקות שימוש אמיתיות (לא "יתרת קרדיטים" - אין ל-Seamless API endpoint
+ * מתועד לכך, אז לא מציגים מספר שלא בטוח שנכון). "קרדיטים משוערים" הוא
+ * חישוב משוער בלבד (לא יתרה אמיתית מהחשבון): חיפוש=קרדיט לכל תוצאה שהוחזרה,
+ * חשיפה=6 קרדיטים.
+ */
+function getStats() {
+  ensureSheets_();
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LOG_SHEET_NAME);
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    return { searchesThisMonth: 0, revealsThisMonth: 0, revealsToday: 0, estimatedCreditsThisMonth: 0 };
+  }
+
+  var rows = sheet.getRange(2, 1, lastRow - 1, 5).getValues();
+  var now = new Date();
+  var todayStr = Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+
+  var searchesThisMonth = 0, revealsThisMonth = 0, revealsToday = 0, estimatedCredits = 0;
+  rows.forEach(function (r) {
+    var date = r[0];
+    if (!(date instanceof Date)) return;
+    var sameMonth = date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+    if (!sameMonth) return;
+
+    if (r[1] === 'חיפוש') {
+      searchesThisMonth++;
+      estimatedCredits += Number(r[4]) || 0;
+    } else if (r[1] === 'חשיפה') {
+      revealsThisMonth++;
+      estimatedCredits += 6;
+      var dateStr = Utilities.formatDate(date, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+      if (dateStr === todayStr) revealsToday++;
+    }
+  });
+
+  return {
+    searchesThisMonth: searchesThisMonth,
+    revealsThisMonth: revealsThisMonth,
+    revealsToday: revealsToday,
+    estimatedCreditsThisMonth: estimatedCredits
+  };
+}

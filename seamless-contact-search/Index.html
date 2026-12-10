@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Stylesheet'); ?>
+</head>
+<body>
+  <main dir="rtl" lang="he">
+    <div class="top-row">
+      <span class="badge">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        חיפוש אנשי קשר · Seamless
+      </span>
+    </div>
+
+    <h1>היי,<span class="line2">את מי תרצי למצוא היום?</span></h1>
+
+    <form id="searchForm">
+      <div class="search-card">
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="text" placeholder="CTO של תנובה" autocomplete="off">
+        </div>
+        <button id="searchBtn" type="submit">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>
+          חפש אנשי קשר
+        </button>
+      </div>
+    </form>
+    <div class="hint">תבנית: "תפקיד של חברה" (למשל "סמנכ״ל כספים של טבע") - המילה "של" מפרידה בין השניים</div>
+
+    <div class="chips">
+      <button type="button" class="chip-example">מנכ"ל של טבע</button>
+      <button type="button" class="chip-example">סמנכ"ל כספים של בנק הפועלים</button>
+    </div>
+
+    <div class="stats" id="stats">
+      <div class="stat flag">
+        <div class="label"><svg class="icon" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>קרדיטים משוערים החודש</div>
+        <div class="num" id="statCredits">–</div>
+        <div class="sub">הערכה בלבד, לא יתרת חשבון</div>
+      </div>
+      <div class="stat">
+        <div class="label"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>חיפושים החודש</div>
+        <div class="num" id="statSearches">–</div>
+        <div class="sub">בכל הצוות</div>
+      </div>
+      <div class="stat">
+        <div class="label"><svg class="icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h11"/></svg>נחשפו היום</div>
+        <div class="num" id="statToday">–</div>
+        <div class="sub">אימייל + טלפון</div>
+      </div>
+      <div class="stat">
+        <div class="label"><svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>נחשפו החודש</div>
+        <div class="num hot" id="statReveals">–</div>
+        <div class="sub">אימייל + טלפון</div>
+      </div>
+    </div>
+
+    <div class="results-head">
+      <span>תוצאות</span>
+      <span id="resultsCount"></span>
+    </div>
+
+    <div class="results" id="results">
+      <div class="empty-row">חפשי משהו כמו "CTO של תנובה" כדי להתחיל</div>
+    </div>
+
+    <footer class="note">
+      "חשיפת פרטים" צורכת קרדיטים אמיתיים מחשבון ה-Seamless שלכם (כ-6 לכל איש קשר) - לכן זה שלב נפרד ומכוון, לא אוטומטי על כל התוצאות.
+    </footer>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <?!= include('JavaScript'); ?>
+</body>
+</html>

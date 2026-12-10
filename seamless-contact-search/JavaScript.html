@@ -1,0 +1,146 @@
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    loadStats();
+
+    document.getElementById('searchForm').addEventListener('submit', function (evt) {
+      evt.preventDefault();
+      runSearch(document.getElementById('q').value);
+    });
+
+    document.querySelectorAll('.chip-example').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.getElementById('q').value = btn.textContent.trim();
+        runSearch(btn.textContent.trim());
+      });
+    });
+  });
+
+  function loadStats() {
+    google.script.run.withSuccessHandler(function (stats) {
+      document.getElementById('statCredits').textContent = stats.estimatedCreditsThisMonth;
+      document.getElementById('statSearches').textContent = stats.searchesThisMonth;
+      document.getElementById('statToday').textContent = stats.revealsToday;
+      document.getElementById('statReveals').textContent = stats.revealsThisMonth;
+    }).withFailureHandler(function () {
+      // סטטיסטיקות הן נוחות בלבד - כישלון בטעינתן לא אמור לעצור את שאר הדף
+    }).getStats();
+  }
+
+  function runSearch(query) {
+    query = (query || '').trim();
+    if (!query) return;
+
+    var btn = document.getElementById('searchBtn');
+    var results = document.getElementById('results');
+    btn.disabled = true;
+    results.innerHTML = '<div class="empty-row">מחפשת...</div>';
+    document.getElementById('resultsCount').textContent = '';
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        btn.disabled = false;
+        renderResults(res.candidates);
+      })
+      .withFailureHandler(function (err) {
+        btn.disabled = false;
+        results.innerHTML = '';
+        showError(err);
+      })
+      .searchContacts(query);
+  }
+
+  function renderResults(candidates) {
+    var results = document.getElementById('results');
+    results.innerHTML = '';
+    document.getElementById('resultsCount').textContent = candidates.length + ' נמצאו';
+
+    if (!candidates.length) {
+      results.innerHTML = '<div class="empty-row">לא נמצאו תוצאות - נסי לנסח אחרת, או לבדוק את טאבי "מיפוי חברות"/"מיפוי תפקידים"</div>';
+      return;
+    }
+
+    candidates.forEach(function (c) {
+      var row = document.createElement('div');
+      row.className = 'candidate';
+      var displayLabel = (c.fullName || '') + ' · ' + (c.companyName || '');
+      row.innerHTML =
+        '<div class="avatar">' + initials_(c.fullName) + '</div>' +
+        '<div class="candidate-wrap">' +
+          '<div class="candidate-main">' +
+            '<div class="name">' + escapeHtml(c.fullName) + '</div>' +
+            '<div class="meta">' +
+              (c.jobTitle ? '<span>' + escapeHtml(c.jobTitle) + '</span>' : '') +
+              (c.companyName ? '<span>' + escapeHtml(c.companyName) + '</span>' : '') +
+              (c.city ? '<span>' + escapeHtml(c.city) + '</span>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<button class="reveal-btn" type="button">חשיפת פרטים</button>';
+
+      row.querySelector('.reveal-btn').addEventListener('click', function (evt) {
+        onReveal(evt.target, c.searchResultId, displayLabel);
+      });
+      results.appendChild(row);
+    });
+  }
+
+  function onReveal(btn, searchResultId, displayLabel) {
+    btn.disabled = true;
+    btn.classList.add('loading');
+    btn.textContent = 'חושף...';
+
+    google.script.run
+      .withSuccessHandler(function (contact) {
+        btn.classList.remove('loading');
+        btn.classList.add('done');
+        btn.textContent = 'נחשף';
+
+        var wrap = btn.previousElementSibling;
+        var div = document.createElement('div');
+        div.className = 'revealed';
+        div.innerHTML =
+          (contact.email
+            ? '<div class="field2"><b>אימייל</b><span class="val">' + escapeHtml(contact.email) +
+              (contact.emailConfidence ? ' <span class="ok-mark">' + escapeHtml(contact.emailConfidence) + '%</span>' : '') + '</span></div>'
+            : '') +
+          (contact.phone
+            ? '<div class="field2"><b>נייד</b><span class="val">' + escapeHtml(contact.phone) + '</span></div>'
+            : '') +
+          (!contact.email && !contact.phone
+            ? '<div class="field2"><b>תוצאה</b><span class="val">לא נמצאו פרטי קשר זמינים</span></div>'
+            : '');
+        wrap.appendChild(div);
+        loadStats();
+      })
+      .withFailureHandler(function (err) {
+        btn.disabled = false;
+        btn.classList.remove('loading');
+        btn.classList.add('failed');
+        btn.textContent = 'חשיפת פרטים';
+        showError(err);
+      })
+      .revealContact(searchResultId, displayLabel);
+  }
+
+  function initials_(fullName) {
+    var parts = String(fullName || '').trim().split(/\s+/);
+    return ((parts[0] || '')[0] || '') + ((parts[1] || '')[0] || '');
+  }
+
+  function escapeHtml(str) {
+    if (str === undefined || str === null) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function showToast(text, isError) {
+    var toast = document.getElementById('toast');
+    toast.textContent = text;
+    toast.className = 'toast' + (isError ? ' error' : '');
+    toast.classList.remove('hidden');
+    setTimeout(function () { toast.classList.add('hidden'); }, 4000);
+  }
+
+  function showError(err) {
+    showToast(err.message || 'אירעה שגיאה', true);
+  }
+</script>
