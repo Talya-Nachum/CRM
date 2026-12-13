@@ -181,12 +181,18 @@ function mapName_(name) {
   var map = getMapFromSheet_(NAME_MAP_SHEET_NAME);
   if (map[name]) return map[name];
 
-  try {
-    var translated = LanguageApp.translate(name, 'iw', 'en');
-    return translated || name;
-  } catch (e) {
-    return name; // התרגום נכשל - ממשיכים עם הטקסט המקורי במקום לקרוס
+  // מנסים כמה קודי שפת-מקור (ריק = זיהוי אוטומטי של גוגל, ואז שני הקודים
+  // ההיסטוריים לעברית) כי לא היינו בטוחים איזה מהם ה-LanguageApp מכיר.
+  var sourceLangsToTry = ['', 'he', 'iw'];
+  for (var i = 0; i < sourceLangsToTry.length; i++) {
+    try {
+      var translated = LanguageApp.translate(name, sourceLangsToTry[i], 'en');
+      if (translated && translated !== name) return translated;
+    } catch (e) {
+      // הקוד הזה לא נתמך/נכשל - ממשיכים לנסות את הבא
+    }
   }
+  return name; // כל הניסיונות נכשלו - ממשיכים עם הטקסט המקורי במקום לקרוס
 }
 
 /* ============================== Seamless API ============================== */
