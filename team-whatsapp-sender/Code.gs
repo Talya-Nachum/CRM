@@ -28,6 +28,18 @@ var INFORU_ENDPOINT = 'https://capi.inforu.co.il/api/v2/WhatsApp/SendWhatsApp';
 
 var TEMPLATES_SHEET_NAME = 'תבניות';
 var LOG_SHEET_NAME = 'שליחות';
+var MSG_SHEET_NAME = 'הודעות';
+
+// כל הודעה (יוצאת/נכנסת) בנפרד - בשביל "כל השיחה", לא רק התשובה האחרונה
+// (ר' LOG_FIELDS.replyText/replyAt למעלה - אלה נשארים כ"תצוגה מקדימה"
+// מהירה ברשימה הראשית, אבל ההיסטוריה המלאה חיה כאן).
+var MSG_FIELDS = [
+  { key: 'id', label: 'מזהה' },
+  { key: 'entryId', label: 'מזהה שליחה' },
+  { key: 'direction', label: 'כיוון' }, // 'out' (יצאה מאיתנו) / 'in' (הגיעה מאיש הקשר)
+  { key: 'text', label: 'טקסט' },
+  { key: 'sentAt', label: 'תאריך' }
+];
 
 // ברירת מחדל לדוגמה בלבד - כל אחת מוסיפה/מעדכנת את התבניות שלה ישירות
 // בגיליון (טאב "תבניות"), בדיוק כמו רשימת הסטטוסים בדשבורדי הלידים - אין
@@ -158,6 +170,18 @@ function ensureSheetsLocked_() {
       .setFontColor('#ffffff');
     logSheet.setFrozenRows(1);
     logSheet.autoResizeColumns(1, headers.length);
+  }
+
+  var msgHeaders = MSG_FIELDS.map(function (f) { return f.label; });
+  var msgSheet = ss.getSheetByName(MSG_SHEET_NAME);
+  if (!msgSheet) {
+    msgSheet = ss.insertSheet(MSG_SHEET_NAME);
+    msgSheet.getRange(1, 1, 1, msgHeaders.length)
+      .setValues([msgHeaders])
+      .setFontWeight('bold')
+      .setBackground('#16213a')
+      .setFontColor('#ffffff');
+    msgSheet.setFrozenRows(1);
   }
 }
 
