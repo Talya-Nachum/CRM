@@ -123,13 +123,15 @@ function getMapFromSheet_(sheetName) {
 /**
  * מחלקת שאילתה חופשית לתבנית "<תפקיד> של <חברה>" - המילה "של" היא המפריד
  * היחיד (בכוונה, בלי בינה מלאכותית - ר' הערת הכותרת). אם "של" לא נמצא,
- * כל הטקסט מתפרש כשם חברה בלי סינון תפקיד (פחות מדויק, אבל לא נכשל).
+ * כל הטקסט מתפרש כשם איש קשר (חיפוש לפי שם מלא - ר' searchContacts),
+ * כי בפועל כך משתמשים בזה כשאין הקשר של תפקיד/חברה ("ערן זרביאן", 13/12).
  */
 function parseQuery_(text) {
   var clean = String(text || '').trim();
   var idx = clean.indexOf(' של ');
   var role = '', company = clean;
-  if (idx !== -1) {
+  var hasRoleSplit = idx !== -1;
+  if (hasRoleSplit) {
     role = clean.slice(0, idx).trim();
     company = clean.slice(idx + 4).trim();
   }
@@ -137,7 +139,7 @@ function parseQuery_(text) {
     var re = new RegExp('\\s*' + phrase + '\\s*$');
     company = company.replace(re, '').trim();
   });
-  return { role: role, company: company };
+  return { role: role, company: company, hasRoleSplit: hasRoleSplit };
 }
 
 function mapRole_(role) {
@@ -180,17 +182,28 @@ function seamlessFetch_(url, payload) {
  * חיפוש מועמדים (שלב 1) - מחזיר רשימה בלי אימייל/טלפון (אלה לא נחשפים
  * בשלב הזה, ר' Contact Search API). כל תוצאה שמוחזרת צורכת קרדיט אחד,
  * ולכן ה-limit מוגבל (SEARCH_RESULT_LIMIT).
+ *
+ * שתי צורות שאילתה: "<תפקיד> של <חברה>" (jobTitle+companyName, עם מיפוי
+ * עברית→אנגלית), או - בלי "של" - שם איש קשר ספציפי (fullName, בלי מיפוי,
+ * בדיוק כמו פילטר "Full Name" בסימלס עצמם - ר' תיעוד ה-API, 13/12).
  */
 function searchContacts(freeText) {
   ensureSheets_();
   var parsed = parseQuery_(freeText);
-  var role = mapRole_(parsed.role);
-  var company = mapCompany_(parsed.company);
+  var payload = { limit: SEARCH_RESULT_LIMIT };
+  var role = '', company = '';
 
-  if (!company) throw new Error('לא זוהה שם חברה בשאילתה - צריך תבנית "תפקיד של חברה"');
-
-  var payload = { companyName: company, limit: SEARCH_RESULT_LIMIT };
-  if (role) payload.jobTitle = [role];
+  if (parsed.hasRoleSplit) {
+    role = mapRole_(parsed.role);
+    company = mapCompany_(parsed.company);
+    if (!company) throw new Error('לא זוהה שם חברה בשאילתה - צריך תבנית "תפקיד של חברה"');
+    payload.companyName = [company];
+    if (role) payload.jobTitle = [role];
+  } else {
+    var name = parsed.company;
+    if (!name) throw new Error('לא הוקלד כלום לחיפוש');
+    payload.fullName = [name];
+  }
 
   var result = seamlessFetch_(SEAMLESS_SEARCH_URL, payload);
   var candidates = (result.data || []).map(function (c) {
