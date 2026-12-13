@@ -25,6 +25,11 @@ var ADMIN_DISPLAY_NAME = 'טליה (ניהול)';
 
 // --- אינפוריו (וואטסאפ) - אותו endpoint ואותו פורמט כמו שאר המערכות ---
 var INFORU_ENDPOINT = 'https://capi.inforu.co.il/api/v2/WhatsApp/SendWhatsApp';
+// שליחת טקסט חופשי (לא תבנית) - רק בתוך חלון 24 השעות מהתשובה האחרונה של
+// איש הקשר (מדיניות WhatsApp Business, לא רק אינפוריו). מאושר מול תמיכת
+// אינפוריו, 13/12: {"Data":{"Message":"...","Phone":"..."}}, אותו Basic Auth.
+var INFORU_CHAT_ENDPOINT = 'https://capi.inforu.co.il/api/v2/WhatsApp/SendWhatsAppChat';
+var REPLY_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 var TEMPLATES_SHEET_NAME = 'תבניות';
 var LOG_SHEET_NAME = 'שליחות';
@@ -289,8 +294,111 @@ function sendPersonalWhatsApp(userKey, contactName, phone, templateId) {
     return '';
   });
   sheet.appendRow(row);
+  appendMessage_(id, 'out', 'תבנית: ' + templateName);
 
   return { ok: true };
+}
+
+/**
+ * מענה בטקסט חופשי (לא תבנית) בתוך שיחה קיימת - רק אם עדיין פתוח חלון 24
+ * השעות מהתשובה האחרונה של איש הקשר (מדיניות WhatsApp Business - לא ניתן
+ * לעקוף, גם לא מצד אינפוריו). endpoint נפרד מאושר מול תמיכת אינפוריו, 13/12.
+ */
+function sendReply(userKey, entryId, text) {
+  ensureSheets_();
+  var info = getPersonInfo(userKey);
+  if (!info.valid) throw new Error('קישור לא מזוהה');
+
+  var clean = String(text || '').trim();
+  if (!clean) throw new Error('אי אפשר לשלוח הודעה ריקה');
+
+  var logSheet = getLogSheet_();
+  var rowIndex = findLogRow_(logSheet, entryId);
+  if (rowIndex === -1) throw new Error('שיחה לא נמצאה');
+  var entry = rowToEntry_(logSheet.getRange(rowIndex, 1, 1, LOG_FIELDS.length).getValues()[0]);
+  if (!info.isAdmin && entry.sentBy !== info.displayName) throw new Error('אין הרשאה לשיחה הזו');
+
+  var lastInboundAt = getLastInboundAt_(entryId);
+  if (!lastInboundAt || (new Date() - lastInboundAt) >= REPLY_WINDOW_MS) {
+    throw new Error('חלון 24 השעות מתשובת איש הקשר נסגר - אי אפשר לשלוח טקסט חופשי, רק תבנית מאושרת חדשה');
+  }
+
+  var props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('INFORU_USERNAME') || !props.getProperty('INFORU_TOKEN')) {
+    throw new Error('חסרים פרטי חיבור לאינפוריו ב-Script Properties (INFORU_USERNAME / INFORU_TOKEN)');
+  }
+
+  var response = UrlFetchApp.fetch(INFORU_CHAT_ENDPOINT, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Authorization: getInforuAuthHeader_() },
+    payload: JSON.stringify({ Data: { Message: clean, Phone: entry.phone } }),
+    muteHttpExceptions: true
+  });
+
+  var result = JSON.parse(response.getContentText());
+  if (result.StatusId !== 1) {
+    throw new Error('שליחה נכשלה: ' + (result.StatusDescription || 'שגיאה לא ידועה מאינפוריו'));
+  }
+
+  appendMessage_(entryId, 'out', clean);
+  return { ok: true };
+}
+
+/**
+ * כל ההודעות (יוצאות+נכנסות) של שיחה אחת, ממוינות מהישנה לחדשה, + מצב חלון
+ * 24 השעות - בשביל תצוגת "השיחה" המלאה (ר' getEntries לתצוגה המקדימה ברשימה).
+ */
+function getConversation(userKey, entryId) {
+  ensureSheets_();
+  var info = getPersonInfo(userKey);
+  if (!info.valid) throw new Error('קישור לא מזוהה');
+
+  var logSheet = getLogSheet_();
+  var rowIndex = findLogRow_(logSheet, entryId);
+  if (rowIndex === -1) throw new Error('שיחה לא נמצאה');
+  var entry = rowToEntry_(logSheet.getRange(rowIndex, 1, 1, LOG_FIELDS.length).getValues()[0]);
+  if (!info.isAdmin && entry.sentBy !== info.displayName) throw new Error('אין הרשאה לשיחה הזו');
+
+  var messages = getAllMessages_()
+    .filter(function (m) { return String(m.entryId) === String(entryId); })
+    .sort(function (a, b) { return new Date(a.sentAt) - new Date(b.sentAt); })
+    .map(function (m) { return { direction: m.direction, text: m.text, at: formatDate_(m.sentAt) }; });
+
+  var lastInboundAt = getLastInboundAt_(entryId);
+  return {
+    entry: entry,
+    messages: messages,
+    windowOpen: !!lastInboundAt && (new Date() - lastInboundAt) < REPLY_WINDOW_MS
+  };
+}
+
+/* ============================== Message history (per entry) ============================== */
+
+function appendMessage_(entryId, direction, text) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(MSG_SHEET_NAME);
+  sheet.appendRow([Utilities.getUuid(), entryId, direction, text, new Date()]);
+}
+
+function getAllMessages_() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(MSG_SHEET_NAME);
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  return sheet.getRange(2, 1, lastRow - 1, MSG_FIELDS.length).getValues().map(function (row) {
+    var obj = {};
+    MSG_FIELDS.forEach(function (f, i) { obj[f.key] = row[i]; });
+    return obj;
+  });
+}
+
+function getLastInboundAt_(entryId) {
+  var inbound = getAllMessages_().filter(function (m) {
+    return String(m.entryId) === String(entryId) && m.direction === 'in';
+  });
+  if (!inbound.length) return null;
+  inbound.sort(function (a, b) { return new Date(b.sentAt) - new Date(a.sentAt); });
+  var at = inbound[0].sentAt;
+  return at instanceof Date ? at : new Date(at);
 }
 
 /**
@@ -311,13 +419,27 @@ function getEntries(userKey) {
   var sentByIdx = logFieldIndex_('sentBy');
   var statusIdx = logFieldIndex_('status');
 
+  var messagesByEntry = {};
+  getAllMessages_().forEach(function (m) {
+    (messagesByEntry[m.entryId] = messagesByEntry[m.entryId] || []).push(m);
+  });
+
   var entries = [];
   for (var i = 0; i < values.length; i++) {
     var row = values[i];
-    if (!row[logFieldIndex_('id')]) continue;
+    var id = row[logFieldIndex_('id')];
+    if (!id) continue;
     if (String(row[statusIdx]) === 'נשמר') continue;
     if (!info.isAdmin && String(row[sentByIdx]) !== info.displayName) continue;
-    entries.push(rowToEntry_(row));
+
+    var entry = rowToEntry_(row);
+    var msgs = (messagesByEntry[id] || []).slice().sort(function (a, b) { return new Date(a.sentAt) - new Date(b.sentAt); });
+    var last = msgs[msgs.length - 1];
+    entry.lastMessageText = last ? last.text : '';
+    entry.lastMessageAt = last ? formatDate_(last.sentAt) : entry.sentAt;
+    entry.lastDirection = last ? last.direction : 'out';
+    entry.unread = !!last && last.direction === 'in';
+    entries.push(entry);
   }
   return entries.reverse();
 }
@@ -379,6 +501,7 @@ function handleInforuReply_(entries) {
   if (lastRow < 2) return;
 
   var values = sheet.getRange(2, 1, lastRow - 1, LOG_FIELDS.length).getValues();
+  var idIdx = logFieldIndex_('id');
   var phoneIdx = logFieldIndex_('phone');
   var statusIdx = logFieldIndex_('status');
   var replyIdx = logFieldIndex_('replyText');
@@ -401,6 +524,7 @@ function handleInforuReply_(entries) {
       if (String(row[statusIdx]) !== 'ממתין') continue;
       sheet.getRange(i + 2, replyIdx + 1).setValue(message);
       sheet.getRange(i + 2, replyAtIdx + 1).setValue(now);
+      appendMessage_(row[idIdx], 'in', message);
       return;
     }
   });

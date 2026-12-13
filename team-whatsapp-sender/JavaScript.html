@@ -2,6 +2,7 @@
   var personInfo = null;
   var allTemplates = [];
   var baseTitle = document.title;
+  var currentConvoId = null;
 
   document.addEventListener('DOMContentLoaded', function () {
     google.script.run.withSuccessHandler(function (info) {
@@ -20,6 +21,16 @@
       setInterval(loadEntries, 10000);
 
       document.getElementById('sendForm').addEventListener('submit', onSend);
+      document.getElementById('backBtn').addEventListener('click', closeConversation);
+      document.getElementById('convoArchiveBtn').addEventListener('click', function () { onArchive(currentConvoId, true); });
+      document.getElementById('convoDeleteBtn').addEventListener('click', function () { onDelete(currentConvoId, true); });
+      document.getElementById('sendReplyBtn').addEventListener('click', onSendReply);
+      document.getElementById('replyInput').addEventListener('keydown', function (evt) {
+        if (evt.key === 'Enter' && !evt.shiftKey) {
+          evt.preventDefault();
+          onSendReply();
+        }
+      });
     }).withFailureHandler(showError).getPersonInfo(CURRENT_USER_KEY);
   });
 
@@ -49,6 +60,10 @@
 
   function loadEntries() {
     google.script.run.withSuccessHandler(renderEntries).withFailureHandler(showError).getEntries(CURRENT_USER_KEY);
+    // אם שיחה פתוחה כרגע - מרעננים גם אותה, כדי שתשובה נכנסת תופיע בלי לסגור ולפתוח מחדש
+    if (currentConvoId) {
+      google.script.run.withSuccessHandler(renderConversation).withFailureHandler(showError).getConversation(CURRENT_USER_KEY, currentConvoId);
+    }
   }
 
   function renderEntries(entries) {
@@ -58,56 +73,102 @@
     list.innerHTML = '';
 
     if (!entries.length) {
-      list.innerHTML = '<div class="empty">אין עדיין שליחות</div>';
+      list.innerHTML = '<div class="empty">אין עדיין שיחות</div>';
       return;
     }
 
     entries.forEach(function (entry) {
       var row = document.createElement('div');
-      row.className = 'reply-row';
+      row.className = 'entry-row';
 
       var sentByBadge = personInfo.isAdmin ? '<span class="sent-by">' + escapeHtml(entry.sentBy) + '</span>' : '';
-
-      var replyHtml;
-      if (!entry.replyText) {
-        replyHtml = '<div class="text pending">ממתין לתשובה...</div>';
-      } else if (isLikelyButtonReply_(entry.replyText)) {
-        replyHtml = '<div class="text button-reply">' + escapeHtml(entry.replyText) + '</div>';
-      } else {
-        replyHtml = '<div class="text">' + escapeHtml(entry.replyText) + '</div>';
-      }
+      var previewPrefix = entry.lastDirection === 'out' ? '<b>את: </b>' : '';
 
       row.innerHTML =
-        '<div class="reply-main">' +
-          '<span class="who">' + escapeHtml(entry.contactName) +
-            '<span class="phone">' + escapeHtml(entry.phone) + '</span>' + sentByBadge + '</span>' +
-          '<div class="meta">תבנית: ' + escapeHtml(entry.templateName) + '</div>' +
-          replyHtml +
-          '<div class="when">נשלח: ' + escapeHtml(entry.sentAt) + (entry.replyAt ? ' · נענה: ' + escapeHtml(entry.replyAt) : '') + '</div>' +
-        '</div>' +
-        '<div class="reply-actions">' +
-          '<button type="button" class="btn btn-small btn-save" data-id="' + entry.id + '">שמירה</button>' +
-          '<button type="button" class="btn btn-small btn-delete" data-id="' + entry.id + '">מחיקה</button>' +
+        '<div class="entry-avatar">' + escapeHtml((entry.contactName || '?')[0]) + '</div>' +
+        '<div class="entry-main">' +
+          '<div class="entry-top">' +
+            '<span class="who">' + escapeHtml(entry.contactName) + '<span class="phone">' + escapeHtml(entry.phone) + '</span></span>' +
+            '<span class="time">' + escapeHtml(entry.lastMessageAt) + '</span>' +
+          '</div>' +
+          '<div class="entry-preview">' + previewPrefix + escapeHtml(entry.lastMessageText) + '</div>' +
+          '<div class="entry-badges">' +
+            (entry.unread ? '<span class="unread-dot" title="הודעה שלא נצפתה"></span>' : '') +
+            sentByBadge +
+          '</div>' +
         '</div>';
 
-      row.querySelector('.btn-save').addEventListener('click', function () { onArchive(entry.id); });
-      row.querySelector('.btn-delete').addEventListener('click', function () { onDelete(entry.id); });
+      row.addEventListener('click', function () { openConversation(entry.id); });
       list.appendChild(row);
     });
   }
 
-  // מספר תשובות שטרם טופלו (יש להן תשובה, אבל עוד לא "שמירה"/"מחיקה") -
-  // מוצג בכותרת הכרטיסייה (טאב הדפדפן) כדי שאפשר יהיה לזכור להסתכל גם
-  // בלי להיות בטאב הזה ממש ("בקשה מפורשת", 08/12).
+  // מספר שיחות עם הודעה אחרונה שעוד לא נענתה מאיתנו - מוצג בכותרת הכרטיסייה
+  // (טאב הדפדפן) כדי שאפשר יהיה לזכור להסתכל גם בלי להיות בטאב הזה ממש
+  // ("בקשה מפורשת", 08/12).
   function updateTabBadge_(entries) {
-    var unread = entries.filter(function (e) { return !!e.replyText; }).length;
+    var unread = entries.filter(function (e) { return e.unread; }).length;
     document.title = unread ? '(' + unread + ') ' + baseTitle : baseTitle;
   }
 
-  // זיהוי "רך" של תשובת כפתור (מגיעה כבר נקייה מהשרת, בלי JSON) - פשוט
-  // אין לנו דרך ודאית להבדיל מצד הלקוח, אז זו רק הדגשה ויזואלית, לא לוגיקה.
-  function isLikelyButtonReply_(text) {
-    return text.length <= 40 && !/[.?!]\s*$/.test(text);
+  /* ============================== שיחה מלאה ============================== */
+
+  function openConversation(entryId) {
+    currentConvoId = entryId;
+    google.script.run.withSuccessHandler(renderConversation).withFailureHandler(showError).getConversation(CURRENT_USER_KEY, entryId);
+  }
+
+  function renderConversation(convo) {
+    document.getElementById('convoSheet').classList.remove('hidden');
+    document.getElementById('convoAvatar').textContent = (convo.entry.contactName || '?')[0];
+    document.getElementById('convoWho').textContent = convo.entry.contactName;
+    document.getElementById('convoPhone').textContent = convo.entry.phone;
+
+    var body = document.getElementById('convoBody');
+    body.innerHTML = '';
+    convo.messages.forEach(function (m) {
+      var row = document.createElement('div');
+      row.className = 'bubble-row ' + m.direction;
+      var isTemplateNote = m.direction === 'out' && m.text.indexOf('תבנית: ') === 0;
+      row.innerHTML = '<div class="bubble ' + m.direction + (isTemplateNote ? ' template-note' : '') + '">' +
+        escapeHtml(m.text) + '<span class="btime">' + escapeHtml(m.at) + '</span></div>';
+      body.appendChild(row);
+    });
+    body.scrollTop = body.scrollHeight;
+
+    var input = document.getElementById('replyInput');
+    var sendBtn = document.getElementById('sendReplyBtn');
+    var closedNote = document.getElementById('windowClosedNote');
+    input.disabled = !convo.windowOpen;
+    sendBtn.disabled = !convo.windowOpen;
+    closedNote.classList.toggle('hidden', convo.windowOpen);
+    input.placeholder = convo.windowOpen ? 'הקלידי תשובה...' : 'כדי להשיב צריך לשלוח תבנית מאושרת חדשה';
+  }
+
+  function closeConversation() {
+    document.getElementById('convoSheet').classList.add('hidden');
+    currentConvoId = null;
+  }
+
+  function onSendReply() {
+    var input = document.getElementById('replyInput');
+    var text = input.value.trim();
+    if (!text || !currentConvoId) return;
+
+    var btn = document.getElementById('sendReplyBtn');
+    btn.disabled = true;
+    google.script.run
+      .withSuccessHandler(function () {
+        input.value = '';
+        btn.disabled = false;
+        openConversation(currentConvoId); // רענון השיחה (מציג את ההודעה שנשלחה) + loadEntries לרשימה
+        loadEntries();
+      })
+      .withFailureHandler(function (err) {
+        btn.disabled = false;
+        showError(err);
+      })
+      .sendReply(CURRENT_USER_KEY, currentConvoId, text);
   }
 
   function onSend(evt) {
@@ -136,17 +197,21 @@
       .sendPersonalWhatsApp(CURRENT_USER_KEY, contactName, phone, templateId);
   }
 
-  function onArchive(id) {
+  function onArchive(id, fromConvo) {
+    if (!id) return;
     google.script.run.withSuccessHandler(function () {
       showToast('נשמר');
+      if (fromConvo) closeConversation();
       loadEntries();
     }).withFailureHandler(showError).archiveEntry(id);
   }
 
-  function onDelete(id) {
-    if (!confirm('למחוק את הרשומה הזו?')) return;
+  function onDelete(id, fromConvo) {
+    if (!id) return;
+    if (!confirm('למחוק את השיחה הזו?')) return;
     google.script.run.withSuccessHandler(function () {
       showToast('נמחק');
+      if (fromConvo) closeConversation();
       loadEntries();
     }).withFailureHandler(showError).deleteEntry(id);
   }

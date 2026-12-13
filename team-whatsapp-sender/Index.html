@@ -59,10 +59,31 @@
       </div>
 
       <div class="card">
-        <h2>תשובות שהתקבלו</h2>
+        <h2>שיחות</h2>
         <div id="entriesList"></div>
       </div>
     </main>
+  </div>
+
+  <div class="convo-sheet hidden" id="convoSheet">
+    <div class="convo-header">
+      <button type="button" class="back" id="backBtn">→</button>
+      <div class="avatar" id="convoAvatar">—</div>
+      <div class="convo-who-wrap">
+        <div class="who" id="convoWho">—</div>
+        <div class="phone" id="convoPhone">—</div>
+      </div>
+      <div class="convo-actions">
+        <button type="button" class="icon-btn" id="convoArchiveBtn" title="שמירה">🗄</button>
+        <button type="button" class="icon-btn" id="convoDeleteBtn" title="מחיקה">🗑</button>
+      </div>
+    </div>
+    <div class="convo-body" id="convoBody"></div>
+    <div class="window-note hidden" id="windowClosedNote">חלון 24 השעות נסגר - כדי להמשיך את השיחה צריך לשלוח תבנית מאושרת חדשה</div>
+    <div class="convo-footer" id="convoFooter">
+      <textarea id="replyInput" rows="1" placeholder="הקלידי תשובה..."></textarea>
+      <button type="button" class="send-btn" id="sendReplyBtn" title="שליחה">➤</button>
+    </div>
   </div>
 
   <div id="toast" class="toast hidden"></div>
