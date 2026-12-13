@@ -235,9 +235,9 @@ function searchContacts(freeText) {
     payload.companyName = [company];
     if (role) payload.jobTitle = [role];
   } else {
-    var name = mapName_(parsed.company);
-    if (!name) throw new Error('לא הוקלד כלום לחיפוש');
-    payload.fullName = [name];
+    company = mapName_(parsed.company); // גם לצורך תיעוד ביומן - רואים בדיוק מה תורגם בפועל
+    if (!company) throw new Error('לא הוקלד כלום לחיפוש');
+    payload.fullName = [company];
   }
 
   var result = seamlessFetch_(SEAMLESS_SEARCH_URL, payload);
