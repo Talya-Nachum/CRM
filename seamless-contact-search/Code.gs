@@ -19,6 +19,7 @@ var SEARCH_RESULT_LIMIT = 5; // כל תוצאת חיפוש צורכת קרדיט
 
 var COMPANY_MAP_SHEET_NAME = 'מיפוי חברות';
 var ROLE_MAP_SHEET_NAME = 'מיפוי תפקידים';
+var NAME_MAP_SHEET_NAME = 'מיפוי שמות';
 var LOG_SHEET_NAME = 'יומן חיפושים';
 var CACHE_SHEET_NAME = 'אנשי קשר שנחשפו';
 var CACHE_FIELDS = ['searchResultId', 'fullName', 'jobTitle', 'companyName', 'email', 'emailConfidence', 'emailStatus', 'phone', 'phoneType', 'city', 'state', 'revealedAt'];
@@ -38,6 +39,12 @@ var DEFAULT_ROLE_MAP = [
   ['סמנכ"ל טכנולוגיות', 'CTO'],
   ['מנהל שיווק', 'Marketing Manager'],
   ['מנהל מכירות', 'Sales Manager']
+];
+// שורת דוגמה בלבד להמחשת הפורמט (למחוק/להחליף) - בניגוד למיפוי חברות/תפקידים,
+// אין רשימת שמות "גנרית" הגיונית מראש; כל שם נוסף בפועל ע"י הצוות כשנתקלים
+// בו לראשונה (למשל אחרי שמוצאים את האיות האנגלי הנכון ישירות בסימלס, 13/12).
+var DEFAULT_NAME_MAP = [
+  ['ישראל ישראלי', 'Israel Israeli']
 ];
 
 // מילים/ביטויים שנגררים בסוף השאילתה ("עם נייד" וכו') ולא חלק משם החברה -
@@ -86,6 +93,13 @@ function ensureSheetsLocked_() {
     roleSheet = ss.insertSheet(ROLE_MAP_SHEET_NAME);
     roleSheet.getRange(1, 1, 1, 2).setValues([['בעברית', 'תפקיד ב-Seamless (אנגלית)']]).setFontWeight('bold');
     roleSheet.getRange(2, 1, DEFAULT_ROLE_MAP.length, 2).setValues(DEFAULT_ROLE_MAP);
+  }
+
+  var nameSheet = ss.getSheetByName(NAME_MAP_SHEET_NAME);
+  if (!nameSheet) {
+    nameSheet = ss.insertSheet(NAME_MAP_SHEET_NAME);
+    nameSheet.getRange(1, 1, 1, 2).setValues([['בעברית', 'שם מלא ב-Seamless (אנגלית)']]).setFontWeight('bold');
+    nameSheet.getRange(2, 1, DEFAULT_NAME_MAP.length, 2).setValues(DEFAULT_NAME_MAP);
   }
 
   var logSheet = ss.getSheetByName(LOG_SHEET_NAME);
@@ -154,6 +168,18 @@ function mapCompany_(company) {
   return map[company] || company;
 }
 
+/**
+ * מיפוי שם איש קשר עברית→אנגלית (טאב "מיפוי שמות"). בכוונה בלי ניסיון
+ * לתעתק אוטומטית (בדקנו - תעתיק אות-באות בלי בינה מלאכותית יוצא שגוי
+ * לעתים קרובות, כי עברית בלי ניקוד לא מראה תנועות - למשל "דוד" יוצא "dvd"
+ * ולא "David") - לכן זה מיפוי ידני בלבד, כמו חברות/תפקידים, 13/12.
+ */
+function mapName_(name) {
+  if (!name) return '';
+  var map = getMapFromSheet_(NAME_MAP_SHEET_NAME);
+  return map[name] || name;
+}
+
 /* ============================== Seamless API ============================== */
 
 function getSeamlessAuthHeader_() {
@@ -184,8 +210,8 @@ function seamlessFetch_(url, payload) {
  * ולכן ה-limit מוגבל (SEARCH_RESULT_LIMIT).
  *
  * שתי צורות שאילתה: "<תפקיד> של <חברה>" (jobTitle+companyName, עם מיפוי
- * עברית→אנגלית), או - בלי "של" - שם איש קשר ספציפי (fullName, בלי מיפוי,
- * בדיוק כמו פילטר "Full Name" בסימלס עצמם - ר' תיעוד ה-API, 13/12).
+ * עברית→אנגלית), או - בלי "של" - שם איש קשר ספציפי (fullName, עם מיפוי
+ * עברית→אנגלית מטאב "מיפוי שמות" - ר' mapName_, 13/12).
  */
 function searchContacts(freeText) {
   ensureSheets_();
@@ -200,7 +226,7 @@ function searchContacts(freeText) {
     payload.companyName = [company];
     if (role) payload.jobTitle = [role];
   } else {
-    var name = parsed.company;
+    var name = mapName_(parsed.company);
     if (!name) throw new Error('לא הוקלד כלום לחיפוש');
     payload.fullName = [name];
   }
