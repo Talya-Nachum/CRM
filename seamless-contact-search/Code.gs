@@ -234,6 +234,7 @@ function searchContacts(freeText) {
   var payload = { limit: SEARCH_RESULT_LIMIT };
   var role = '', company = '';
 
+  var isNameQuery = !parsed.hasRoleSplit;
   if (parsed.hasRoleSplit) {
     role = mapRole_(parsed.role);
     company = mapCompany_(parsed.company);
@@ -259,8 +260,28 @@ function searchContacts(freeText) {
     };
   });
 
+  // Google Translate לא תמיד עקבי לאותו קלט בדיוק (לפעמים "Eran Zarbian",
+  // לפעמים "Eran Zariban") - ברגע שתרגום מסוים הוכח כמוצא תוצאות, שומרים
+  // אותו בטאב "מיפוי שמות" כדי שחיפושים הבאים לאותו שם ישתמשו בו ישירות
+  // בלי להיות תלויים שוב בניחוש של גוגל (13/12).
+  if (isNameQuery && candidates.length > 0) {
+    saveNameMapping_(parsed.company, company);
+  }
+
   logSearch_(freeText, role, company, candidates.length);
   return { candidates: candidates, roleUsed: role, companyUsed: company };
+}
+
+function saveNameMapping_(hebrewName, englishName) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NAME_MAP_SHEET_NAME);
+  var lastRow = sheet.getLastRow();
+  if (lastRow >= 2) {
+    var existing = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = 0; i < existing.length; i++) {
+      if (String(existing[i][0]).trim() === hebrewName) return; // כבר קיים - לא כותבים כפול
+    }
+  }
+  sheet.appendRow([hebrewName, englishName]);
 }
 
 /**
