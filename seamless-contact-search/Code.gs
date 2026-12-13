@@ -162,37 +162,48 @@ function mapRole_(role) {
   return map[role] || role;
 }
 
+/**
+ * מיפוי חברה עברית→אנגלית. קודם כל הטאב "מיפוי חברות" (תיקון ידני - גובר
+ * תמיד), ואם אין שם - תרגום אוטומטי (ר' translateToEnglish_, 13/12).
+ */
 function mapCompany_(company) {
   if (!company) return '';
   var map = getMapFromSheet_(COMPANY_MAP_SHEET_NAME);
-  return map[company] || company;
+  if (map[company]) return map[company];
+  return translateToEnglish_(company);
 }
 
 /**
- * מיפוי שם איש קשר עברית→אנגלית. קודם כל בודקים את הטאב "מיפוי שמות" (תיקון
- * ידני - גובר תמיד, לשמות נדירים שהתרגום האוטומטי מפספס). אם אין שם שם -
- * משתמשים ב-LanguageApp (שירות Google Translate המובנה ב-Apps Script,
- * חינמי לגמרי, בלי חשבון/כרטיס נוסף - ר' הערת הכותרת של הקובץ) לתעתוק
- * אוטומטי - לא מושלם, אבל עובד הגיונית לרוב השמות בלי שום פעולה ידנית,
- * בניגוד לתעתיק אות-באות שניסינו קודם וטעה בגסות (13/12).
+ * מיפוי שם איש קשר עברית→אנגלית. קודם כל הטאב "מיפוי שמות" (תיקון ידני -
+ * גובר תמיד, לשמות נדירים שהתרגום האוטומטי מפספס), ואם אין שם - תרגום
+ * אוטומטי (ר' translateToEnglish_, 13/12).
  */
 function mapName_(name) {
   if (!name) return '';
   var map = getMapFromSheet_(NAME_MAP_SHEET_NAME);
   if (map[name]) return map[name];
+  return translateToEnglish_(name);
+}
 
-  // מנסים כמה קודי שפת-מקור (ריק = זיהוי אוטומטי של גוגל, ואז שני הקודים
-  // ההיסטוריים לעברית) כי לא היינו בטוחים איזה מהם ה-LanguageApp מכיר.
+/**
+ * תרגום אוטומטי עברית→אנגלית דרך LanguageApp (שירות Google Translate המובנה
+ * ב-Apps Script, חינמי לגמרי, בלי חשבון/כרטיס נוסף - ר' הערת הכותרת של
+ * הקובץ) - לא מושלם, אבל עובד הגיונית לרוב המקרים בלי שום פעולה ידנית,
+ * בניגוד לתעתיק אות-באות שניסינו קודם וטעה בגסות (13/12). מנסים כמה קודי
+ * שפת-מקור (ריק = זיהוי אוטומטי של גוגל, ואז שני הקודים ההיסטוריים לעברית)
+ * כי לא היינו בטוחים איזה מהם ה-LanguageApp מכיר.
+ */
+function translateToEnglish_(text) {
   var sourceLangsToTry = ['', 'he', 'iw'];
   for (var i = 0; i < sourceLangsToTry.length; i++) {
     try {
-      var translated = LanguageApp.translate(name, sourceLangsToTry[i], 'en');
-      if (translated && translated !== name) return translated;
+      var translated = LanguageApp.translate(text, sourceLangsToTry[i], 'en');
+      if (translated && translated !== text) return translated;
     } catch (e) {
       // הקוד הזה לא נתמך/נכשל - ממשיכים לנסות את הבא
     }
   }
-  return name; // כל הניסיונות נכשלו - ממשיכים עם הטקסט המקורי במקום לקרוס
+  return text; // כל הניסיונות נכשלו - ממשיכים עם הטקסט המקורי במקום לקרוס
 }
 
 /* ============================== Seamless API ============================== */
@@ -224,31 +235,50 @@ function seamlessFetch_(url, payload) {
  * בשלב הזה, ר' Contact Search API). כל תוצאה שמוחזרת צורכת קרדיט אחד,
  * ולכן ה-limit מוגבל (SEARCH_RESULT_LIMIT).
  *
- * שתי צורות שאילתה: "<תפקיד> של <חברה>" (jobTitle+companyName, עם מיפוי
- * עברית→אנגלית), או - בלי "של" - שם איש קשר ספציפי (fullName, עם מיפוי
- * עברית→אנגלית מטאב "מיפוי שמות" - ר' mapName_, 13/12).
+ * שתי צורות שאילתה: "<תפקיד> של <חברה>" (jobTitle+companyName), או - בלי
+ * "של" - לא ידוע מראש אם זו חברה ("מכללת רמת גן") או שם איש קשר ("ערן
+ * זרביאן"), אז מנסים קודם כחברה (ברירת המחדל ההיסטורית) ורק אם לא נמצא
+ * כלום - כשם איש קשר (fullName). שני המקרים עוברים דרך מיפוי עברית→אנגלית
+ * (ידני קודם, אחרת תרגום אוטומטי - ר' mapCompany_/mapName_, 13/12).
  */
 function searchContacts(freeText) {
   ensureSheets_();
   var parsed = parseQuery_(freeText);
-  var payload = { limit: SEARCH_RESULT_LIMIT };
   var role = '', company = '';
+  var candidates;
 
-  var isNameQuery = !parsed.hasRoleSplit;
   if (parsed.hasRoleSplit) {
     role = mapRole_(parsed.role);
     company = mapCompany_(parsed.company);
     if (!company) throw new Error('לא זוהה שם חברה בשאילתה - צריך תבנית "תפקיד של חברה"');
-    payload.companyName = [company];
+    var payload = { limit: SEARCH_RESULT_LIMIT, companyName: [company] };
     if (role) payload.jobTitle = [role];
+    candidates = runSeamlessSearch_(payload);
   } else {
-    company = mapName_(parsed.company); // גם לצורך תיעוד ביומן - רואים בדיוק מה תורגם בפועל
-    if (!company) throw new Error('לא הוקלד כלום לחיפוש');
-    payload.fullName = [company];
+    var asCompany = mapCompany_(parsed.company);
+    candidates = runSeamlessSearch_({ limit: SEARCH_RESULT_LIMIT, companyName: [asCompany] });
+    if (candidates.length > 0) {
+      company = asCompany;
+      saveMapping_(COMPANY_MAP_SHEET_NAME, parsed.company, asCompany);
+    } else {
+      var asName = mapName_(parsed.company);
+      candidates = runSeamlessSearch_({ limit: SEARCH_RESULT_LIMIT, fullName: [asName] });
+      company = asName;
+      // Google Translate לא תמיד עקבי לאותו קלט בדיוק (לפעמים "Eran Zarbian",
+      // לפעמים "Eran Zariban") - ברגע שתרגום מסוים הוכח כמוצא תוצאות, שומרים
+      // אותו כדי שחיפושים הבאים לאותו שם ישתמשו בו ישירות בלי להיות תלויים
+      // שוב בניחוש של גוגל (13/12).
+      if (candidates.length > 0) saveMapping_(NAME_MAP_SHEET_NAME, parsed.company, asName);
+    }
   }
 
+  logSearch_(freeText, role, company, candidates.length);
+  return { candidates: candidates, roleUsed: role, companyUsed: company };
+}
+
+function runSeamlessSearch_(payload) {
   var result = seamlessFetch_(SEAMLESS_SEARCH_URL, payload);
-  var candidates = (result.data || []).map(function (c) {
+  return (result.data || []).map(function (c) {
     return {
       searchResultId: c.searchResultId,
       fullName: c.fullName,
@@ -259,29 +289,18 @@ function searchContacts(freeText) {
       country: c.country
     };
   });
-
-  // Google Translate לא תמיד עקבי לאותו קלט בדיוק (לפעמים "Eran Zarbian",
-  // לפעמים "Eran Zariban") - ברגע שתרגום מסוים הוכח כמוצא תוצאות, שומרים
-  // אותו בטאב "מיפוי שמות" כדי שחיפושים הבאים לאותו שם ישתמשו בו ישירות
-  // בלי להיות תלויים שוב בניחוש של גוגל (13/12).
-  if (isNameQuery && candidates.length > 0) {
-    saveNameMapping_(parsed.company, company);
-  }
-
-  logSearch_(freeText, role, company, candidates.length);
-  return { candidates: candidates, roleUsed: role, companyUsed: company };
 }
 
-function saveNameMapping_(hebrewName, englishName) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NAME_MAP_SHEET_NAME);
+function saveMapping_(sheetName, hebrewText, englishText) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
   var lastRow = sheet.getLastRow();
   if (lastRow >= 2) {
     var existing = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
     for (var i = 0; i < existing.length; i++) {
-      if (String(existing[i][0]).trim() === hebrewName) return; // כבר קיים - לא כותבים כפול
+      if (String(existing[i][0]).trim() === hebrewText) return; // כבר קיים - לא כותבים כפול
     }
   }
-  sheet.appendRow([hebrewName, englishName]);
+  sheet.appendRow([hebrewText, englishText]);
 }
 
 /**
