@@ -15,7 +15,9 @@
 var SEAMLESS_SEARCH_URL = 'https://api.seamless.ai/api/client/v1/search/contacts';
 var SEAMLESS_RESEARCH_SINGLE_URL = 'https://api.seamless.ai/api/client/v1/contacts/research/single';
 var SEAMLESS_POLL_URL = 'https://api.seamless.ai/api/client/v1/contacts/research/poll';
-var SEARCH_RESULT_LIMIT = 5; // כל תוצאת חיפוש צורכת קרדיט - לא מגדילים בלי צורך
+// כל תוצאת חיפוש צורכת קרדיט - לא מציגים הכל בבת אחת (יכולות להיות מאות),
+// אלא עמוד של 20 בכל פעם + כפתור "טען עוד" (ר' loadMoreContacts_, 14/12).
+var SEARCH_RESULT_LIMIT = 20;
 
 var COMPANY_MAP_SHEET_NAME = 'מיפוי חברות';
 var ROLE_MAP_SHEET_NAME = 'מיפוי תפקידים';
@@ -231,9 +233,9 @@ function seamlessFetch_(url, payload) {
 }
 
 /**
- * חיפוש מועמדים (שלב 1) - מחזיר רשימה בלי אימייל/טלפון (אלה לא נחשפים
- * בשלב הזה, ר' Contact Search API). כל תוצאה שמוחזרת צורכת קרדיט אחד,
- * ולכן ה-limit מוגבל (SEARCH_RESULT_LIMIT).
+ * חיפוש מועמדים (שלב 1) - מחזיר עמוד ראשון (SEARCH_RESULT_LIMIT, ר' "טען
+ * עוד" ב-loadMoreContacts) בלי אימייל/טלפון (אלה לא נחשפים בשלב הזה, ר'
+ * Contact Search API). כל תוצאה שמוחזרת צורכת קרדיט אחד.
  *
  * שתי צורות שאילתה: "<תפקיד> של <חברה>" (jobTitle+companyName), או - בלי
  * "של" - לא ידוע מראש אם זו חברה ("מכללת רמת גן") או שם איש קשר ("ערן
@@ -244,51 +246,82 @@ function seamlessFetch_(url, payload) {
 function searchContacts(freeText) {
   ensureSheets_();
   var parsed = parseQuery_(freeText);
-  var role = '', company = '';
-  var candidates;
+  var role = '', company = '', fieldType = '';
+  var page;
 
   if (parsed.hasRoleSplit) {
     role = mapRole_(parsed.role);
     company = mapCompany_(parsed.company);
     if (!company) throw new Error('לא זוהה שם חברה בשאילתה - צריך תבנית "תפקיד של חברה"');
+    fieldType = 'companyName';
     var payload = { limit: SEARCH_RESULT_LIMIT, companyName: [company] };
     if (role) payload.jobTitle = [role];
-    candidates = runSeamlessSearch_(payload);
+    page = runSeamlessSearch_(payload);
   } else {
     var asCompany = mapCompany_(parsed.company);
-    candidates = runSeamlessSearch_({ limit: SEARCH_RESULT_LIMIT, companyName: [asCompany] });
-    if (candidates.length > 0) {
+    page = runSeamlessSearch_({ limit: SEARCH_RESULT_LIMIT, companyName: [asCompany] });
+    if (page.candidates.length > 0) {
       company = asCompany;
+      fieldType = 'companyName';
       saveMapping_(COMPANY_MAP_SHEET_NAME, parsed.company, asCompany);
     } else {
       var asName = mapName_(parsed.company);
-      candidates = runSeamlessSearch_({ limit: SEARCH_RESULT_LIMIT, fullName: [asName] });
+      page = runSeamlessSearch_({ limit: SEARCH_RESULT_LIMIT, fullName: [asName] });
       company = asName;
+      fieldType = 'fullName';
       // Google Translate לא תמיד עקבי לאותו קלט בדיוק (לפעמים "Eran Zarbian",
       // לפעמים "Eran Zariban") - ברגע שתרגום מסוים הוכח כמוצא תוצאות, שומרים
       // אותו כדי שחיפושים הבאים לאותו שם ישתמשו בו ישירות בלי להיות תלויים
       // שוב בניחוש של גוגל (13/12).
-      if (candidates.length > 0) saveMapping_(NAME_MAP_SHEET_NAME, parsed.company, asName);
+      if (page.candidates.length > 0) saveMapping_(NAME_MAP_SHEET_NAME, parsed.company, asName);
     }
   }
 
-  logSearch_(freeText, role, company, candidates.length);
-  return { candidates: candidates, roleUsed: role, companyUsed: company };
+  logSearch_(freeText, role, company, page.candidates.length);
+  return {
+    candidates: page.candidates,
+    roleUsed: role,
+    companyUsed: company,
+    fieldType: fieldType,
+    nextToken: page.nextToken,
+    total: page.total
+  };
+}
+
+/**
+ * "טען עוד תוצאות" - ממשיכה חיפוש קיים עם nextToken שהתקבל מהעמוד הקודם.
+ * מקבלת את אותו fieldType/value/role שכבר הוכחו כמוצאים תוצאות (ר'
+ * searchContacts) כדי לא לחזור על ניסיון חברה-מול-שם מחדש בכל עמוד, 14/12.
+ */
+function loadMoreContacts(fieldType, value, roleUsed, nextToken) {
+  ensureSheets_();
+  var payload = { limit: SEARCH_RESULT_LIMIT, nextToken: nextToken };
+  payload[fieldType] = [value];
+  if (fieldType === 'companyName' && roleUsed) payload.jobTitle = [roleUsed];
+
+  var page = runSeamlessSearch_(payload);
+  logSearch_('(טען עוד) ' + value, roleUsed, value, page.candidates.length);
+  return { candidates: page.candidates, nextToken: page.nextToken, total: page.total };
 }
 
 function runSeamlessSearch_(payload) {
   var result = seamlessFetch_(SEAMLESS_SEARCH_URL, payload);
-  return (result.data || []).map(function (c) {
-    return {
-      searchResultId: c.searchResultId,
-      fullName: c.fullName,
-      jobTitle: c.jobTitle,
-      companyName: c.companyName,
-      city: c.city,
-      state: c.state,
-      country: c.country
-    };
-  });
+  var supplemental = result.supplementalData || {};
+  return {
+    candidates: (result.data || []).map(function (c) {
+      return {
+        searchResultId: c.searchResultId,
+        fullName: c.fullName,
+        jobTitle: c.jobTitle,
+        companyName: c.companyName,
+        city: c.city,
+        state: c.state,
+        country: c.country
+      };
+    }),
+    nextToken: supplemental.isMore ? (supplemental.nextToken || null) : null,
+    total: supplemental.total
+  };
 }
 
 function saveMapping_(sheetName, hebrewText, englishText) {

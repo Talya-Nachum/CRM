@@ -1,4 +1,9 @@
 <script>
+  // מצב העמוד הנוכחי (ל"טען עוד תוצאות") - נשמר מתוצאות החיפוש האחרון,
+  // כדי שלא צריך לנחש מחדש בכל עמוד אם זו חברה או שם איש קשר (ר'
+  // searchContacts/loadMoreContacts ב-Code.gs, 14/12).
+  var currentSearch = null;
+
   document.addEventListener('DOMContentLoaded', function () {
     loadStats();
 
@@ -13,6 +18,8 @@
         runSearch(btn.textContent.trim());
       });
     });
+
+    document.getElementById('loadMoreBtn').addEventListener('click', onLoadMore);
   });
 
   function loadStats() {
@@ -35,11 +42,14 @@
     btn.disabled = true;
     results.innerHTML = '<div class="empty-row">מחפשת...</div>';
     document.getElementById('resultsCount').textContent = '';
+    hideLoadMore_();
 
     google.script.run
       .withSuccessHandler(function (res) {
         btn.disabled = false;
-        renderResults(res.candidates);
+        currentSearch = { fieldType: res.fieldType, value: res.companyUsed, roleUsed: res.roleUsed, nextToken: res.nextToken, total: res.total, shown: res.candidates.length };
+        renderResults(res.candidates, false);
+        updateLoadMore_();
       })
       .withFailureHandler(function (err) {
         btn.disabled = false;
@@ -49,13 +59,52 @@
       .searchContacts(query);
   }
 
-  function renderResults(candidates) {
-    var results = document.getElementById('results');
-    results.innerHTML = '';
-    document.getElementById('resultsCount').textContent = candidates.length + ' נמצאו';
+  function onLoadMore() {
+    if (!currentSearch || !currentSearch.nextToken) return;
+    var btn = document.getElementById('loadMoreBtn');
+    btn.disabled = true;
+    btn.textContent = 'טוענת...';
 
-    if (!candidates.length) {
-      results.innerHTML = '<div class="empty-row">לא נמצאו תוצאות - נסי לנסח אחרת, או לבדוק את טאבי "מיפוי חברות"/"מיפוי תפקידים"</div>';
+    google.script.run
+      .withSuccessHandler(function (res) {
+        btn.disabled = false;
+        btn.textContent = 'טען עוד 20 תוצאות';
+        currentSearch.nextToken = res.nextToken;
+        currentSearch.shown += res.candidates.length;
+        renderResults(res.candidates, true);
+        updateLoadMore_();
+      })
+      .withFailureHandler(function (err) {
+        btn.disabled = false;
+        btn.textContent = 'טען עוד 20 תוצאות';
+        showError(err);
+      })
+      .loadMoreContacts(currentSearch.fieldType, currentSearch.value, currentSearch.roleUsed, currentSearch.nextToken);
+  }
+
+  function updateLoadMore_() {
+    var row = document.getElementById('loadMoreRow');
+    var note = document.getElementById('loadMoreNote');
+    var hasMore = !!(currentSearch && currentSearch.nextToken);
+    row.classList.toggle('hidden', !hasMore);
+    note.classList.toggle('hidden', !hasMore);
+  }
+
+  function hideLoadMore_() {
+    document.getElementById('loadMoreRow').classList.add('hidden');
+    document.getElementById('loadMoreNote').classList.add('hidden');
+  }
+
+  function renderResults(candidates, append) {
+    var results = document.getElementById('results');
+    if (!append) results.innerHTML = '';
+
+    var shown = (currentSearch && currentSearch.shown) || candidates.length;
+    var totalLabel = currentSearch && currentSearch.total ? ' מתוך כ-' + currentSearch.total : '';
+    document.getElementById('resultsCount').textContent = shown + ' נמצאו' + totalLabel;
+
+    if (!append && !candidates.length) {
+      results.innerHTML = '<div class="empty-row">לא נמצאו תוצאות - נסי לנסח אחרת, או לבדוק את טאבי "מיפוי חברות"/"מיפוי שמות"/"מיפוי תפקידים"</div>';
       return;
     }
 
