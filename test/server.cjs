@@ -65,7 +65,9 @@ http.createServer(async (q, s) => {
       return J(e.code === '42501' ? 403 : e.code === '23505' ? 409 : 400, { code: e.code, message: e.message });
     } finally { c.release(); }
   }
-  const f = u.pathname === '/' ? '/index.html' : u.pathname;
+  if (process.env.HOURS && /^\/CRM\/(?!matov360\/)/.test(u.pathname)) { const n = u.pathname.slice(5) || 'index.html'; try { const d = fs.readFileSync(process.env.HOURS + '/' + n); s.writeHead(200, { 'content-type': n.endsWith('js') ? 'text/javascript' : 'text/html; charset=utf-8' }); return s.end(d); } catch { return J(404, {}); } }
+  const p0 = u.pathname.replace(/^\/CRM\/matov360/, '');
+  const f = p0 === '/' ? '/index.html' : p0;
   if (f === '/config.js') { s.writeHead(200, { 'content-type': 'text/javascript' }); return s.end("window.M360={url:location.origin,key:'k'}"); }
   try { const d = fs.readFileSync(SITE + f); s.writeHead(200, { 'content-type': f.endsWith('js') ? 'text/javascript' : 'text/html; charset=utf-8' }); s.end(d); } catch { J(404, {}); }
 }).listen(PORT, () => console.log('up'));
