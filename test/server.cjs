@@ -4,6 +4,7 @@ types.setTypeParser(20, Number);
 const pool = new Pool({ host: '127.0.0.1', port: 5544, user: 'postgres', database: process.env.DB, max: 10 });
 const SITE = process.env.SITE, PORT = +process.env.PORT || 5599;
 let down = false;
+const F = {};
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 http.createServer(async (q, s) => {
   const u = new URL(q.url, 'http://x');
@@ -17,16 +18,24 @@ http.createServer(async (q, s) => {
     const d = JSON.parse(b);
     const r = (await pool.query('select id,email from auth.users where email=$1 and pw=$2', [d.email, d.password])).rows[0];
     if (!r) return J(400, { code: 'invalid_credentials', error_code: 'invalid_credentials', msg: 'Invalid login credentials' });
+    return sess(r, 'aal1');
+  }
+  const me = () => { try { return JSON.parse(Buffer.from(q.headers.authorization.split(' ')[1].split('.')[1], 'base64url')); } catch { return {}; } };
+  if (u.pathname === '/auth/v1/user') return J(200, { id: me().sub, email: 'x', aud: 'authenticated', app_metadata: {}, user_metadata: {}, factors: F[me().sub] || [] });
+  if (u.pathname === '/auth/v1/factors') { const f = { id: 'f' + me().sub, factor_type: 'totp', status: 'unverified', friendly_name: 'm' }; F[me().sub] = [f]; return J(200, { id: f.id, type: 'totp', totp: { qr_code: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path d="M0 0h3v3H0zM6 0h3v3H6zM0 6h3v3H0z"/></svg>', secret: 'TEST', uri: '' } }); }
+  if (/challenge$/.test(u.pathname)) return J(200, { id: 'c', type: 'totp', expires_at: 1 });
+  if (/verify$/.test(u.pathname)) { if (JSON.parse(b).code !== '123456') return J(422, { code: 'mfa_verification_failed', message: 'Invalid TOTP code entered' }); F[me().sub][0].status = 'verified'; return sess({ id: me().sub, email: 'x' }, 'aal2'); }
+  function sess(r, aal) {
     const e = Math.floor(Date.now() / 1000) + 3600;
-    const t = b64({ alg: 'HS256', typ: 'JWT' }) + '.' + b64({ sub: r.id, exp: e, role: 'authenticated' }) + '.c2ln';
-    return J(200, { access_token: t, token_type: 'bearer', expires_in: 3600, expires_at: e, refresh_token: 'r', user: { id: r.id, email: r.email, aud: 'authenticated', app_metadata: {}, user_metadata: {} } });
+    const t = b64({ alg: 'HS256', typ: 'JWT' }) + '.' + b64({ sub: r.id, exp: e, role: 'authenticated', aal, amr: [] }) + '.c2ln';
+    return J(200, { access_token: t, token_type: 'bearer', expires_in: 3600, expires_at: e, refresh_token: 'r', user: { id: r.id, email: r.email, aud: 'authenticated', app_metadata: {}, user_metadata: {}, factors: F[r.id] || [] } });
   }
   if (u.pathname === '/auth/v1/logout') return J(204);
   if (u.pathname.startsWith('/rest/v1/')) {
     const t = u.pathname.slice(9), P = [], W = [];
     if (!/^[a-z]+$/.test(t)) return J(404, {});
-    let uid = '', role = 'anon';
-    try { uid = JSON.parse(Buffer.from(q.headers.authorization.split(' ')[1].split('.')[1], 'base64url')).sub; role = 'authenticated'; } catch { }
+    let uid = '', role = 'anon', jwt = '';
+    try { jwt = Buffer.from(q.headers.authorization.split(' ')[1].split('.')[1], 'base64url').toString(); uid = JSON.parse(jwt).sub; role = 'authenticated'; } catch { }
     for (const [k, v] of u.searchParams) {
       if (['select', 'order', 'limit', 'columns'].includes(k)) continue;
       const i = v.indexOf('.'), o = v.slice(0, i), x = v.slice(i + 1);
@@ -40,6 +49,7 @@ http.createServer(async (q, s) => {
       await c.query('begin');
       await c.query('set local role ' + role);
       await c.query("select set_config('request.uid',$1,true)", [uid]);
+      await c.query("select set_config('request.jwt',$1,true)", [jwt]);
       let r;
       if (q.method === 'GET') r = await c.query(`select ${sel} from public.${t}${w}${ord ? ' order by ' + ord.split('.')[0] : ''}${lim ? ' limit ' + (+lim) : ''}`, P);
       else {

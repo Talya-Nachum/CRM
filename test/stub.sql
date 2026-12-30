@@ -5,5 +5,6 @@ end $$;
 create schema auth;
 create table auth.users(id uuid primary key default gen_random_uuid(),email text,pw text);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.uid',true),'')::uuid $$;
+create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt',true),''),'{}')::jsonb $$;
 grant usage on schema auth,public to anon,authenticated;
-grant execute on function auth.uid() to anon,authenticated;
+grant execute on function auth.uid(),auth.jwt() to anon,authenticated;

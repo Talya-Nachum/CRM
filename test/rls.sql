@@ -4,6 +4,7 @@
 select id as admin from profiles where code='u1' \gset
 select id as rep from profiles where code='u2' \gset
 select id as pend from profiles where code='u4' \gset
+select set_config('request.jwt','{"aal":"aal2"}',false) \gset z_
 \echo 1 anon must fail
 set role anon; select count(*) from companies; reset role;
 set role authenticated;
@@ -12,9 +13,10 @@ select set_config('request.uid',:'pend',false) \gset z_
 insert into companies(id,data) values(1,'{}');
 select count(*) from profiles;
 select set_config('request.uid',:'admin',false) \gset z_
-insert into companies(id,data) values(1,'{"name":"A"}');
+insert into companies(id,data) values(1,'{"name":"A"}'),(2,'{"name":"B"}');
+insert into contacts(id,data) values(1,'{"name":"A"}'),(2,'{"name":"B"}');
 insert into campaigns(id,data) values(1,'{"name":"C"}');
-insert into activities(id,data) values(1,'{"rep":"u2","notes":"","mn":[{"t":"boss"}]}'),(2,'{"rep":"u3","notes":""}');
+insert into activities(id,data) values(1,'{"rep":"u2","con":1,"co":1,"camp":1,"notes":"","mn":[{"t":"boss"}]}'),(2,'{"rep":"u3","con":2,"co":2,"camp":2,"notes":""}');
 insert into messages(id,data) values(1,'{"to":"u3","by":"u1"}'),(2,'{"to":"all","by":"u1"}');
 \echo 3 admin cannot demote self (0), can edit others (1)
 with x as (update profiles set role='rep' where code='u1' returning 1) select count(*) from x;
@@ -35,3 +37,15 @@ select count(*) from messages; select count(*) from audit;
 select set_config('request.uid',:'admin',false) \gset z_
 \echo 5 audit rows for admin
 select tbl,row_id,(who=:'rep') from audit order by id desc limit 1;
+
+select set_config('request.uid',:'rep',false) \gset z_
+\echo 6 rep sees 1 company, 1 contact, 1 activity, 0 campaigns
+select (select count(*) from companies),(select count(*) from contacts),(select count(*) from activities),(select count(*) from campaigns);
+insert into contacts(id,data) values(5,'{"name":"new"}') returning id;
+\echo 7 without phone code: 0 rows for rep and admin, no write
+select set_config('request.jwt','{"aal":"aal1"}',false) \gset z_
+select (select count(*) from companies),(select count(*) from activities),(select count(*) from profiles);
+select set_config('request.uid',:'admin',false) \gset z_
+select (select count(*) from companies),(select count(*) from activities),(select count(*) from audit);
+insert into companies(id,data) values(7,'{}');
+select * from public.my_acts();
