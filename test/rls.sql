@@ -1,0 +1,37 @@
+\set QUIET 1
+\pset tuples_only on
+\pset format unaligned
+select id as admin from profiles where code='u1' \gset
+select id as rep from profiles where code='u2' \gset
+select id as pend from profiles where code='u4' \gset
+\echo 1 anon must fail
+set role anon; select count(*) from companies; reset role;
+set role authenticated;
+select set_config('request.uid',:'pend',false) \gset z_
+\echo 2 pending sees 0 rows, cannot add, sees only self
+insert into companies(id,data) values(1,'{}');
+select count(*) from profiles;
+select set_config('request.uid',:'admin',false) \gset z_
+insert into companies(id,data) values(1,'{"name":"A"}');
+insert into campaigns(id,data) values(1,'{"name":"C"}');
+insert into activities(id,data) values(1,'{"rep":"u2","notes":"","mn":[{"t":"boss"}]}'),(2,'{"rep":"u3","notes":""}');
+insert into messages(id,data) values(1,'{"to":"u3","by":"u1"}'),(2,'{"to":"all","by":"u1"}');
+\echo 3 admin cannot demote self (0), can edit others (1)
+with x as (update profiles set role='rep' where code='u1' returning 1) select count(*) from x;
+with x as (update profiles set name='N' where code='u2' returning 1) select count(*) from x;
+select set_config('request.uid',:'rep',false) \gset z_
+\echo 4 rep: own 1, others 0, campaign 0, profile 0, delete-flag 0/err, messages 1
+with x as (update activities set data=data||'{"notes":"hi","mn":[]}' where id=1 returning data) select data from x;
+with x as (update activities set data=data||'{"notes":"hack"}' where id=2 returning 1) select count(*) from x;
+with x as (update campaigns set data='{}' where id=1 returning 1) select count(*) from x;
+with x as (update profiles set role='admin' where code='u2' returning 1) select count(*) from x;
+update companies set deleted=true where id=1;
+update activities set data=data||'{"rep":"u3"}' where id=1;
+insert into campaigns(id,data) values(9,'{}');
+insert into activities(id,data) values(9,'{"rep":"u3"}');
+insert into messages(id,data) values(9,'{"to":"all","by":"u2"}');
+delete from activities where id=1;
+select count(*) from messages; select count(*) from audit;
+select set_config('request.uid',:'admin',false) \gset z_
+\echo 5 audit rows for admin
+select tbl,row_id,(who=:'rep') from audit order by id desc limit 1;

@@ -1,0 +1,1 @@
+createdb $1 && psql -q -v ON_ERROR_STOP=1 -d $1 -f test/stub.sql -f schema.sql && psql -q -d $1 -c "insert into auth.users(email,pw) values('admin@test.local','p1')" && psql -q -d $1 -c "insert into auth.users(email,pw) values('rep1@test.local','p1'),('rep2@test.local','p1')"

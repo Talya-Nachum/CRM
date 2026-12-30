@@ -1,0 +1,100 @@
+# בונה את האתר האמיתי מתוך מסכי ההדמיה, בלי הנתונים המומצאים
+import re,sys,subprocess,os,json
+H=os.path.dirname(os.path.abspath(__file__))
+MOCK=os.environ.get('MOCK',H+'/src/screens.html');NM=os.environ['NM'];OUT=os.environ.get('OUT',H+'/site')
+s=open(MOCK,encoding='utf8').read()
+def r(a,b,c=1):
+    global s
+    if s.count(a)!=c:sys.exit(f'{s.count(a)} != {c}: {a[:110]}')
+    s=s.replace(a,b)
+def cut(a,b,new,keep=0):
+    global s
+    i=s.index(a);j=s.index(b,i)+(0 if keep else len(b));s=s[:i]+new+s[j:]
+# --- נתונים
+cut("const SMP=[","\n","\n")
+cut("const US={","S.user=='m';","const US0={a:'מנהל מערכת'},US=new Proxy(US0,{get:(o,k)=>k?o[k]||'לא ידוע':undefined}),REPS=[],ROLE={},adm=()=>ROLE[S.user]=='admin';")
+cut("function seed(){","\nreturn{v:20,","function seed(){const co=[],cons=[],camps=[],acts=[];\nreturn{v:20,")
+cut("msgs:[{to:'all'","],th:","msgs:[],th:")
+r("user:'t',view:'home'","user:'',view:'home'")
+r("const C=i=>S.co[i],N=i=>S.cons[i],P=i=>S.camps[i];","""const NC={id:-1,name:'',branch:'',city:'',hp:'',tel:'',notes:''},NN={id:-1,co:-1,name:'',role:'',mob:'',work:'',mail:'',tm:'',conf:'',wa:[],tag:[]},NP={id:-1,name:'',st:'פעיל',reps:[],mgrs:[],script:'',url:'',log:[],prod:'',code:''};
+const C=i=>L.by(S.co,i,NC),N=i=>L.by(S.cons,i,NN),P=i=>L.by(S.camps,i,NP),A=i=>L.by(S.acts,i);
+const COK=['name','branch','pc','emp','sub','city','region','kind','en','sales','coord','tel','tel2','mob','fax','mail','site','addr','zip','parent','year','hp','mit','code','fu','ctype','est','tag','load','notes'];""")
+r("S.acts[a.id]={...a}","Object.assign(A(a.id),a)")
+s=re.sub(r"S\.acts\[(i|a\.id|S\.dr\.a\.id)\]",r"A(\1)",s)
+r("S.acts[mk(n.id,p.id,u)]","A(mk(n.id,p.id,u))")
+r("Object.keys(S.co[0]).map(k=>[k,''])","COK.map(k=>[k,''])")
+r("id:S.co.length,","id:L.nid(),");r("code:'AC00'+(8100+S.co.length)}","code:'AC'+(100001+S.co.length)}")
+r("id:S.cons.length,","id:L.nid(),",2);r("goCon(S.cons.length-1)","goCon(S.cons.at(-1).id)")
+r("id:S.camps.length,","id:L.nid(),")
+r("const i=S.acts.length;","const i=L.nid();");r("code:'EV2120'+(10+i)","code:''")
+r("S.camps.find(live)?.id??0","S.camps.find(live)?.id??''")
+r("REPS[i%4]","REPS[i%REPS.length]");r("REPS[i++%4]","REPS[i++%REPS.length]")
+r("P(+c).reps[0]||'d'","P(+c).reps[0]||'a'")
+r("S.msgs.push({to:","S.msgs.push({id:L.nid(),to:")
+r("CC[c.id%4]","CC[S.camps.indexOf(c)%4]")
+r("ar:'d'","ar:'eq'");r("sc:0","sc:''")
+s=s.replace(", לא בטריפל סי'","'").replace(",['camp','never','0']]","]")
+# --- שמירה, ביטול
+r("const mark=()=>{undo=JSON.stringify(S)};","const mark=()=>L.mark();")
+r("undo:()=>{S=JSON.parse(undo);toast('הפעולה בוטלה')}","undo:()=>{L.undo()}")
+r("rdr=1;try{render0()}finally{rdr=0}","rdr=1;try{render0()}finally{rdr=0}L.flush();")
+i=s.index("const h=window.claude?.hot");j=s.index("start(h?.data);",i)+len("start(h?.data);");s=s[:i]+"boot();"+s[j:]
+r("$('dlg').innerHTML=`<h2>התקשרות חדשה</h2>","if(!S.camps.some(c=>live(c)&&(adm()||c.reps.includes(S.user))))return toast('אין קמפיין פעיל שמשויך אלייך');$('dlg').innerHTML=`<h2>התקשרות חדשה</h2>")
+# --- כותרת
+r("<span>הדמיה, נתונים מומצאים</span>","<span id=\"sync\" role=\"status\"></span>")
+r('<label for="who">הצג כמו <select id="who"></select></label>','<span id="me"></span><button data-a="out" class="link">יציאה</button>')
+i=s.index("$('who').innerHTML=");j=s.index(";",s.index("US[u]])",i))+1;print('who:',s[i:j][:260]);s=s[:i]+"$('me').textContent=US[S.user];$('sync').textContent=L.syncText();$('sync').className=L.syncCls();"+s[j:]
+# --- מה שעוד לא מחובר לא מוצג
+r("${btn('wand',`<i>${fa('wand')}</i>${S.wd?'סגירת התובנות':'תובנות AI'}`,'wand'+(S.wd?' wo':''))}","")
+r("${tb('panel','wa','שלח וואטסאפ',S.panel=='wa'?'on2':'','wa')}","")
+r("${wlog(n)}","",2)
+cut("reply:()=>{","\n","\n")
+cut("send:v=>{","\n","\n")
+# --- אקסל
+r("return SMP.map(x=>{const k=x[3]+x[4],","return S.up.rows.map(x=>{const k=x[3]+'|'+x[4]+(x[4]?'':x[7]),")
+r("n.name==x[4]||n.mob&&n.mob==x[7])),st=","x[4]&&n.name==x[4]||n.mob&&n.mob==x[7])),st=")
+r("(n.name==x[4]||n.mob&&n.mob==x[7]));if(!n)","(x[4]&&n.name==x[4]||n.mob&&n.mob==x[7]));if(!n)")
+r("S.co.push(c)}","const e=x[10];Object.assign(c,{emp:e.emp,pc:e.pc,region:e.region,notes:e.note});S.co.push(c)}else{const e=x[10];for(const[k,v]of[['branch',x[1]],['city',x[2]],['emp',e.emp],['pc',e.pc],['region',e.region]])if(!c[k]&&v)c[k]=v}")
+r("co:c.id,name:x[4],role","co:c.id,name:x[4]||'ללא שם',role")
+r("mob:x[7],work:'',mail:''","mob:x[7],work:x[10].work,mail:x[10].mail,pain:'',ask:''")
+r("n.pain=x[8];n.ask=x[9]","for(const[k,v]of[['role',x[5]],['mob',x[7]],['work',x[10].work],['mail',x[10].mail]])if(!n[k]&&v)n[k]=v")
+r("const t=S.up.t.trim();if(!t)","const t=S.up.t.trim();const okn=chk().filter(UP).length;if(!okn){toast('אין רשומות לטעינה');return 1}if(!t)")
+r("upopen:()=>{const d=new Date();S.up={t:'טריפל '+p2(d.getDate())+'.'+p2(d.getMonth()+1)};S.res=null}","upopen:()=>{const i=document.createElement('input');i.type='file';i.accept='.xlsx,.csv';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const p=await L.parse(f);S.up={...p,file:f.name,t:p.tag};S.res=null;S.view='data';render()}catch(e){console.error(e);toast(e.message=='nohp'?'לא מצאתי בקובץ עמודה של ח.פ.':'לא הצלחתי לקרוא את הקובץ. צריך קובץ xlsx או csv.')}};i.click();return 1}")
+r("בקובץ <bdi>חברות_לדוגמה.xlsx</bdi> יש ${r.length} רשומות.","בקובץ <bdi>${esc(m.file)}</bdi> יש ${r.length} רשומות.<br>זיהיתי את העמודות: ${m.cols.map(k=>L.KN[k]).join(', ')}.${m.skip.length?`<br><span class=\"late\">לא ייטענו עמודות שלא זיהיתי: ${esc(m.skip.join(', '))}.</span>`:''}<br>")
+r("'TAG','הכאב המשוער'],r.map","'TAG'],r.map");r("<td>${esc(m.t)}</td><td class=\"wrap\">${esc(x[8])}</td>","<td>${esc(m.t)}</td>")
+r("<td>${x[3]}</td>","<td>${esc(x[3])}</td>");r("<bdi dir=\"ltr\">${x[7]}</bdi>","<bdi dir=\"ltr\">${esc(x[7])}</bdi>")
+# --- משתמשות, הורדה לאקסל, כניסה
+r("${nv('reports','דוחות')}","${nv('reports','דוחות')}${nv('users','משתמשות')}")
+r("reports:'chart-column'}","reports:'chart-column',users:'user'}")
+r("['data','camps','reports'].includes(S.view)","['data','camps','reports','users'].includes(S.view)")
+r("campv,reports};","campv,reports,users};")
+i=s.index("function reports(){");j=s.index("return`",i);k=s.index("<h1",j)
+s=s[:k]+"<span style=\"order:9\">${btn('xl','הורדת כל ההתקשרויות לאקסל','sec')}</span>"+s[k:]
+r("function reports(){","""const users=()=>`<div class="card"><h1>משתמשות</h1><p class="mut" style="margin:4px 0 14px">משתמשת חדשה מוסיפים ב-Supabase, ואז היא מופיעה כאן ומחכה לאישור. עד האישור היא לא רואה כלום.</p>${tbl(['שם','דואר אלקטרוני','תפקיד','מצב',''],PR.map(p=>{const me=p.code==S.user;return`<tr><td>${me?esc(p.name):`<input id="un-${p.code}" value="${esc(p.name)}" aria-label="שם">`}</td><td>${esc(p.email)}</td><td>${me?'אדמין':`<select id="ur-${p.code}" aria-label="תפקיד">${opt([['rep','נציגה'],['admin','אדמין']],p.role)}</select>`}</td><td><span class="st ${p.active?'s1':''}">${p.active?'פעילה':'ממתינה לאישור'}</span></td><td>${me?'':btn('usave',p.active?'שמירה':'אישור ושמירה','pri',p.code)+(p.active?btn('uoff','חסימה','sec',p.code):'')}</td></tr>`}).join(''))}</div>`;
+function reports(){""")
+r("once:v=>{S.ed=v}","""out:async()=>{await L.flush();if((S.dirty||L.pending())&&!confirm('יש שינויים שלא נשמרו. לצאת בכל זאת?'))return 1;S.dirty=0;await L.sb.auth.signOut({scope:'local'});location.reload();return 1},
+usave:v=>{const p=PR.find(x=>x.code==v),name=$('un-'+v).value.trim().replace(/[<>&"]/g,'');if(!name){toast('חסר שם');return 1}upd(p,{name,role:$('ur-'+v).value,active:true});return 1},uoff:v=>{upd(PR.find(x=>x.code==v),{active:false});return 1},
+xl:()=>{const h=['קוד','קמפיין','לקוח','ח.פ.','איש קשר','תפקיד','נייד','דואר אלקטרוני','נציגה','פעילות','סטטוס','תאריך לביצוע','שעה','מנהל מכירות','מועד תיאום הפגישה','הערות','הערות אחרי פגישה','הערות מנהל','עודכן בתאריך','עודכן על ידי'];L.excel(h,S.acts.map(a=>{const n=N(a.con),c=C(a.co);return[a.code,P(a.camp).name,c.name,c.hp,n.name,n.role,n.mob,n.mail,US[a.rep],a.type,a.status,fd(a.due),a.time,a.mgr,fd(a.set),a.notes,a.after,(a.mn||[]).map(m=>US[m.by]+' '+fdt(m.at)+': '+m.t).join('\\n'),fdt(a.ua),US[a.ub]]}),'מטוב 360 '+day(0)+'.xlsx').then(()=>toast('הקובץ ירד'),e=>{console.error(e);toast('ההורדה נכשלה')});return 1},
+once:v=>{S.ed=v}""")
+r("boot();","""let PR=[];const setPR=l=>{PR=l;REPS.length=0;for(const p of l){US0[p.code]=p.name||p.email;ROLE[p.code]=p.active?p.role:'';if(p.active&&p.role=='rep')REPS.push(p.code)}};
+const upd=async(p,x)=>{const ok=await L.setProfile(p.id,x);setPR(await L.profiles());toast(ok?'נשמר':'השמירה נכשלה');render()};
+const login=(m='')=>{document.body.classList.add('out');$('app').innerHTML=`<main class="lgn"><form id="lf" class="card"><h1>כניסה למטוב 360</h1><label>דואר אלקטרוני<input id="le" type="email" dir="ltr" autocomplete="username" required></label><label>סיסמה<input id="lp" type="password" dir="ltr" autocomplete="current-password" required></label><p class="late" role="alert">${esc(m)}</p><button class="pri">כניסה</button></form></main>`;$('lf').addEventListener('submit',async e=>{e.preventDefault();const b=$('lf').querySelector('button');b.disabled=true;b.textContent='נכנסת...';const q=await L.sb.auth.signInWithPassword({email:$('le').value.trim(),password:$('lp').value});if(q.error){login(q.error.status==400?'הדואר או הסיסמה לא נכונים.':'אין חיבור כרגע. כדאי לנסות שוב.')}else boot()})};
+async function boot(){if(!L.sb){$('app').innerHTML='<main class="lgn"><div class="card"><h1>האתר עוד לא מחובר למסד הנתונים</h1></div></main>';document.body.classList.add('out');return}
+const{data:{session}}=await L.sb.auth.getSession();if(!session)return login();document.body.classList.add('out');$('app').innerHTML='<main class="lgn"><div class="card"><h1>טוען...</h1></div></main>';
+try{setPR(await L.profiles());const me=PR.find(p=>p.id==session.user.id);if(!me||!me.active){await L.sb.auth.signOut({scope:'local'});return login('המשתמשת עוד לא אושרה. צריך לבקש מהאדמין לאשר אותה במסך משתמשות.')}S.user=me.code;S.rep=adm()?'all':'mine';try{const p=JSON.parse(localStorage.getItem('m360-'+me.code)||'{}');for(const k of['hide','slices','pins'])if(p[k])S[k]=p[k]}catch{}await L.start({S:()=>S,render,toast});setInterval(async()=>{try{setPR(await L.profiles())}catch{}},60000);document.body.classList.remove('out');render()}catch(e){console.error(e);$('app').innerHTML='<main class="lgn"><div class="card"><h1>לא הצלחתי לטעון את הנתונים</h1><p>כדאי לבדוק את החיבור לאינטרנט ולרענן.</p></div></main>'}}
+boot();""")
+r("L.flush();","L.flush();if(S.user)localStorage.setItem('m360-'+S.user,JSON.stringify({hide:S.hide,slices:S.slices,pins:S.pins}));")if 0 else None
+r("rdr=0}L.flush();","rdr=0}L.flush();if(S.user)localStorage.setItem('m360-'+S.user,JSON.stringify({hide:S.hide,slices:S.slices,pins:S.pins}));")
+r(".mgr{margin-bottom",".out header>:not(.logo){display:none}.lgn{display:grid;place-items:center;grid-column:1/-1;width:100%}.lgn .card{width:min(420px,100%);padding:28px}.lgn label{display:block;margin-top:14px}.lgn input{width:100%;margin-top:4px}.lgn button{width:100%;margin-top:6px}#sync{font-size:14px;color:#13633f}#sync.busy{color:#5b6780}#sync.bad{color:#fff;background:#b3261e;padding:4px 12px;border-radius:14px;font-weight:700}#me{font-weight:600}.mgr{margin-bottom")
+# --- פיצול לקבצים
+i=s.rindex("<script>");j=s.rindex("</script>");js=s[i+8:j].strip();assert js[0]=='{' and js[-1]=='}'
+open(H+'/src/app.gen.js','w',encoding='utf8').write("import * as L from './live.js';\n"+js[1:-1])
+csp="default-src 'none'; script-src 'self'; style-src 'unsafe-inline' 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com 'self' data:; img-src 'self' data: blob:; connect-src https://*.supabase.co"+os.environ.get('CSPX','')+"; form-action 'none'; base-uri 'none'"
+h=s[:i]+'<script src="config.js"></script><script type="module" src="app.js"></script>'+s[j+9:]
+h=re.sub(r"<title>[^<]*</title>","<title>מטוב 360</title>",h)
+m=re.search(r"<meta charset[^>]*>",h,re.I);h=h[:m.end()]+f'<meta http-equiv="Content-Security-Policy" content="{csp}"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">'+h[m.end():]
+os.makedirs(OUT,exist_ok=True);open(OUT+'/index.html','w',encoding='utf8').write(h)
+subprocess.run([NM+'/.bin/esbuild',H+'/src/app.gen.js','--bundle','--format=esm','--target=es2022','--minify','--legal-comments=none','--charset=utf8','--outfile='+OUT+'/app.js'],check=True,env={**os.environ,'NODE_PATH':NM})
+for w in['050-555','example.com','דנה לוי','טריפל סי','חברות_לדוגמה','הדמיה, נתונים']:
+    for f in['app.js','index.html']:
+        if w in open(OUT+'/'+f,encoding='utf8').read():print('שאריות הדמיה:',w,f)
