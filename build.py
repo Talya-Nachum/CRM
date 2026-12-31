@@ -42,7 +42,7 @@ r("const mark=()=>{undo=JSON.stringify(S)};","const mark=()=>L.mark();")
 r("undo:()=>{S=JSON.parse(undo);toast('הפעולה בוטלה')}","undo:()=>{L.undo();if(S.view=='act'){S.dirty=0;const a=A(S.act);if(a)openAct(a.id);else pop()}}")
 r("rdr=1;try{render0()}finally{rdr=0}","rdr=1;try{render0()}finally{rdr=0}L.flush();")
 i=s.index("const h=window.claude?.hot");j=s.index("start(h?.data);",i)+len("start(h?.data);");s=s[:i]+"boot();"+s[j:]
-r("$('dlg').innerHTML=`<h2>התקשרות חדשה</h2>","if(!S.camps.some(c=>live(c)&&(adm()||c.reps.includes(S.user))))return toast('אין קמפיין פעיל שמשויך אלייך');$('dlg').innerHTML=`<h2>התקשרות חדשה</h2>")
+r("$('dlg').innerHTML=`<h2>התקשרות חדשה</h2>","if(!S.camps.some(c=>live(c)&&(adm()||inC(c))))return toast('אין קמפיין פעיל שמשויך אלייך');$('dlg').innerHTML=`<h2>התקשרות חדשה</h2>")
 # --- כותרת
 r("<span>הדמיה, נתונים מומצאים</span>","<span id=\"sync\" role=\"status\"></span>")
 r('<label for="who">הצג כמו <select id="who"></select></label>','<span id="me"></span><button data-a="out" class="link">יציאה</button>')
