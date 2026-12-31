@@ -4,6 +4,9 @@ const H = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Headers
 const out = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: H });
 const str = (v: unknown, n: number) => (typeof v === 'string' ? v : '').trim().slice(0, n);
 class Bad extends Error {}
+// המפתח יושב מוצפן בכספת. רק השרת יכול לקרוא אותו
+const svc = () => { const o = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'); if (o) return o; try { return JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}').default || ''; } catch { return ''; } };
+const getKey = async () => { const k = svc(), r = await fetch(Deno.env.get('SUPABASE_URL') + '/rest/v1/rpc/seamless_key', { method: 'POST', headers: { apikey: k, ...(k.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + k }), 'Content-Type': 'application/json' }, body: '{}' }); if (!r.ok) { console.error('key', r.status); throw new Bad('server'); } return String((await r.json()) || '').trim(); };
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: H });
   if (req.method !== 'POST') return out({ err: 'method' }, 405);
@@ -12,16 +15,22 @@ Deno.serve(async (req: Request) => {
   const db = (p: string, body?: unknown) => fetch(Deno.env.get('SUPABASE_URL') + '/rest/v1/' + p, { method: body ? 'POST' : 'GET', headers: { Authorization: auth, apikey, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const log = async (o: Record<string, unknown>) => { const r = await db('seamless_log', o); if (!r.ok) console.error('log', r.status); };
   try {
+    const b = await req.json().catch(() => ({}));
+    if (b.a === 'ping') return out({ ready: !!(await getKey()) });
     const me = await db('rpc/is_admin', {});
     if (!me.ok || (await me.json()) !== true) return out({ err: 'auth' }, 403);
-    const key = (Deno.env.get('SEAMLESS_API_KEY') || '').trim();
-    if (!key) return out({ err: 'nokey' });
+    const set = b.a === 'setkey', key = set ? str(b.key, 4000) : await getKey();
+    if (!key || /[^\x21-\x7e]/.test(key)) return out({ err: 'nokey' });
     const call = async (p: string, body?: unknown) => {
       const r = await fetch(API + p, { method: body ? 'POST' : 'GET', headers: { Token: key, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(30000) });
       if (!r.ok) { console.error('seamless', p.split('?')[0], r.status, (await r.text()).slice(0, 200)); throw new Bad(r.status === 401 || r.status === 403 ? 'badkey' : r.status === 402 ? 'credits' : r.status === 429 ? 'busy' : 'seamless'); }
       return r.json();
     };
-    const b = await req.json();
+    if (set) {
+      await call('contacts/research/poll?requestIds=00000000-0000-0000-0000-000000000000');   // בדיקה בלי קרדיטים
+      const w = await db('rpc/set_seamless_key', { k: key });
+      return out(w.ok ? { ok: true } : { err: 'server' });
+    }
     if (b.a === 'search') {
       const company = str(b.company, 120), name = str(b.name, 120), next = str(b.next, 4000);
       const roles = (Array.isArray(b.roles) ? b.roles : []).map((x: unknown) => str(x, 80)).filter(Boolean).slice(0, 8);

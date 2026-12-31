@@ -6,10 +6,11 @@ const SITE = process.env.SITE, PORT = +process.env.PORT || 5599;
 let down = false;
 // הפונקציה האמיתית רצה כאן מול סימלס מדומה, בלי קרדיטים
 const SEAM = { search: 0, single: 0, poll: 0, token: '' }, real = globalThis.fetch, js = o => new Response(JSON.stringify(o));
-let FN = new Promise(ok => { globalThis.Deno = { env: { get: k => ({ SUPABASE_URL: 'http://127.0.0.1:' + PORT, SEAMLESS_API_KEY: 'testkey', POLL_MS: '30' })[k] }, serve: ok }; });
+let FN = new Promise(ok => { globalThis.Deno = { env: { get: k => ({ SUPABASE_URL: 'http://127.0.0.1:' + PORT, SUPABASE_SERVICE_ROLE_KEY: 'svc', POLL_MS: '30' })[k] }, serve: ok }; });
 globalThis.fetch = async (url, o) => {
   if (!String(url).startsWith('https://api.seamless.ai/')) return real(url, o);
   SEAM.token = o.headers.Token;
+  if (SEAM.token !== 'testkey1') return new Response('{}', { status: 401 });
   if (/search\/contacts/.test(url)) { SEAM.search++; const d = JSON.parse(o.body), k = d.nextToken ? 10 : 0; SEAM.last = d; if (d.companyName[0] === 'Broke') return new Response('{}', { status: 402 }); return js({ success: true, supplementalData: { isMore: !k, total: 12, nextToken: k ? null : 'NX' }, data: Array.from({ length: k ? 2 : 10 }, (_, i) => ({ searchResultId: 'r' + (k + i), fullName: 'Test Person ' + (k + i), jobTitle: 'CIO', companyName: d.companyName[0], domain: 'test.local', companyCity: 'Haifa', country: 'Israel', companySize: '1,200', companyFoundedOn: '1990', liUrl: i ? 'https://www.linkedin.com/in/x' : 'javascript:alert(1)' })) }); }
   if (/research\/single/.test(url)) { SEAM.single++; return js({ requestId: 'q-' + JSON.parse(o.body).searchResultId }); }
   SEAM.poll++; const id = decodeURIComponent(String(url).split('requestIds=')[1]);
@@ -45,6 +46,7 @@ http.createServer(async (q, s) => {
   if (u.pathname === '/auth/v1/logout') return J(204);
   if (u.pathname === '/_seam') return J(200, SEAM);
   if (u.pathname === '/functions/v1/seamless') { const f = await FN; const r = await f(new Request('http://x/', { method: q.method, headers: q.headers, ...(q.method === 'POST' ? { body: b } : {}) })); s.writeHead(r.status, Object.fromEntries(r.headers)); return s.end(await r.text()); }
+  if (/rpc\/(set_)?seamless_key$/.test(u.pathname)) { const st = /set_/.test(u.pathname), c = await pool.connect(); try { await c.query('begin'); await c.query('set local role ' + (q.headers.authorization === 'Bearer svc' ? 'service_role' : 'authenticated')); await c.query("select set_config('request.uid',$1,true),set_config('request.jwt',$2,true)", [me().sub || '', JSON.stringify(me())]); const r = st ? await c.query('select public.set_seamless_key($1) x', [JSON.parse(b).k]) : await c.query('select public.seamless_key() x'); await c.query('commit'); return st ? J(204) : J(200, r.rows[0].x); } catch (e) { await c.query('rollback'); return J(403, { message: e.message }); } finally { c.release(); } }
   if (u.pathname === '/rest/v1/rpc/is_admin') { const c = await pool.connect(); try { await c.query('begin'); await c.query('set local role authenticated'); await c.query("select set_config('request.uid',$1,true),set_config('request.jwt',$2,true)", [me().sub || '', JSON.stringify(me())]); const r = await c.query('select public.is_admin() x'); return J(200, r.rows[0].x); } catch (e) { return J(401, {}); } finally { await c.query('rollback'); c.release(); } }
   if (u.pathname.startsWith('/rest/v1/')) {
     const t = u.pathname.slice(9), P = [], W = [];

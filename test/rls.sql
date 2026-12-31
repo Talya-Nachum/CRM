@@ -68,3 +68,10 @@ select set_config('request.uid',:'rep',false) \gset z_
 insert into activities(id,data) values(77,'{"rep":"u2","con":1,"co":1,"camp":1}');
 with x as (update activities set deleted=true where id in(1,77) returning id,deleted) select * from x order by 1;
 reset role;
+\echo 8 seamless key: rep cannot set, admin can set, nobody signed in can read, server can
+set role authenticated; select set_config('request.uid',:'rep',false) \gset z_
+select set_seamless_key('aaaaaaaaaa'); select seamless_key(); select * from vault.secrets;
+select set_config('request.uid',:'admin',false) \gset z_
+select set_seamless_key('aaaaaaaaaa'); select set_seamless_key('bbbbbbbbbb'); select seamless_key();
+reset role; set role anon; select set_seamless_key('cccccccccc'); select seamless_key();
+reset role; set role service_role; select seamless_key(); reset role;
