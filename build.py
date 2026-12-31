@@ -115,8 +115,15 @@ r("rdr=0}L.flush();","rdr=0}L.flush();if(S.user)localStorage.setItem('m360-'+S.u
 r(".mgr{margin-bottom",".out header>:not(.logo){display:none}.lgn{display:grid;place-items:center;grid-column:1/-1;width:100%}.lgn .card{width:min(420px,100%);padding:28px}.lgn label{display:block;margin-top:14px}.lgn input{width:100%;margin-top:4px}.lgn button{width:100%;margin-top:6px}.lgn ol{padding-inline-start:22px;margin:10px 0}#qr{display:block;width:190px;height:190px;margin:10px auto;background:#fff}#sync{font-size:14px;color:#13633f}#sync.busy{color:#5b6780}#sync.bad{color:#fff;background:#b3261e;padding:4px 12px;border-radius:14px;font-weight:700}#me{font-weight:600}.mgr{margin-bottom")
 # --- פיצול לקבצים
 i=s.rindex("<script>");j=s.rindex("</script>");js=s[i+8:j].strip();assert js[0]=='{' and js[-1]=='}'
+js=js[:-1]+r'''
+// גרסה חדשה באתר: פס קטן למעלה עם כפתור רענון, בלי לאבד מה שפתוח
+const VR=/app\.js\?v=(\w+)/,mv=VR.exec(document.querySelector('script[src^="app.js"]')?.src||'')?.[1],vck=async()=>{if(!mv||$('nver'))return;try{const v=VR.exec(await(await fetch(location.pathname,{cache:'no-store'})).text())?.[1];if(!v||v==mv)return;const d=document.createElement('div');d.id='nver';d.setAttribute('role','status');d.innerHTML='<b>יש עדכון חדש למערכת.</b> אם פתוחה התקשרות, קודם שומרים. <button class="pri">רענון</button>';d.querySelector('button').onclick=()=>location.reload();document.body.prepend(d)}catch{}};
+setTimeout(vck,3000);setInterval(vck,120000);
+'''+'}'
+s=s.replace('</style>','#nver{background:#fff4cf;border-bottom:1px solid #f0dc9a;padding:8px 24px;display:flex;gap:10px;align-items:center;justify-content:center;font-size:15px}#nver button{min-height:32px;padding:2px 16px}</style>',1)
+i=s.rindex("<script>");j=s.rindex("</script>")
 open(H+'/src/app.gen.js','w',encoding='utf8').write("import * as L from './live.js';\n"+js[1:-1])
-csp="default-src 'none'; script-src 'self'; style-src 'unsafe-inline' 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com 'self' data:; img-src 'self' data: blob:; connect-src https://liuzgsebquzpqcypdzxp.supabase.co"+os.environ.get('CSPX','')+"; form-action 'none'; base-uri 'none'"
+csp="default-src 'none'; script-src 'self'; style-src 'unsafe-inline' 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://liuzgsebquzpqcypdzxp.supabase.co"+os.environ.get('CSPX','')+"; form-action 'none'; base-uri 'none'"
 h=s[:i]+'<script src="config.js"></script><script type="module" src="app.js"></script>'+s[j+9:]
 h=re.sub(r"<title>[^<]*</title>","<title>מטוב 360</title>",h)
 m=re.search(r"<meta charset[^>]*>",h,re.I);h=h[:m.end()]+f'<meta http-equiv="Content-Security-Policy" content="{csp}"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">'+h[m.end():]
@@ -125,3 +132,7 @@ subprocess.run([NM+'/.bin/esbuild',H+'/src/app.gen.js','--bundle','--format=esm'
 for w in['050-555','example.com','דנה לוי','טריפל סי','חברות_לדוגמה','הדמיה, נתונים']:
     for f in['app.js','index.html']:
         if w in open(OUT+'/'+f,encoding='utf8').read():print('שאריות הדמיה:',w,f)
+import hashlib
+v=hashlib.sha256(b''.join(open(OUT+'/'+f,'rb').read() for f in['app.js','config.js'] if os.path.exists(OUT+'/'+f))+h.encode()).hexdigest()[:10]
+h=h.replace('src="config.js"',f'src="config.js?v={v}"').replace('src="app.js"',f'src="app.js?v={v}"');assert h.count('?v='+v)==2
+open(OUT+'/index.html','w',encoding='utf8').write(h)
