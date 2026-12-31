@@ -49,3 +49,22 @@ select set_config('request.uid',:'admin',false) \gset z_
 select (select count(*) from companies),(select count(*) from activities),(select count(*) from audit);
 insert into companies(id,data) values(7,'{}');
 select * from public.my_acts();
+reset role; set role authenticated; select set_config('request.jwt','{"aal":"aal2"}',false) \gset z_
+select set_config('request.uid',:'admin',false) \gset z_
+\echo 6 reminders: admin sees own 1, rep sees 0 and updates 0, forged owner stays own, anon fails
+insert into reminders(id,data) values(1,'{"t":"private"}');
+select count(*) from reminders;
+select set_config('request.uid',:'rep',false) \gset z_
+select count(*) from reminders;
+with x as (update reminders set data='{}' where id=1 returning 1) select count(*) from x;
+insert into reminders(id,data,created_by) values(2,'{"t":"r"}',:'admin');
+select count(*),bool_and(created_by=:'rep') from reminders;
+select set_config('request.jwt','{"aal":"aal1"}',false) \gset z_
+select count(*) from reminders;
+reset role; set role anon; select count(*) from reminders; reset role;
+\echo 7 rep cannot delete old rows, can undo own fresh one
+set role authenticated; select set_config('request.jwt','{"aal":"aal2"}',false) \gset z_
+select set_config('request.uid',:'rep',false) \gset z_
+insert into activities(id,data) values(77,'{"rep":"u2","con":1,"co":1,"camp":1}');
+with x as (update activities set deleted=true where id in(1,77) returning id,deleted) select * from x order by 1;
+reset role;

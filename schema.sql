@@ -72,7 +72,8 @@ begin
     new.id=old.id; new.rev=old.rev+1; new.created_by=old.created_by;
     if tg_table_name='activities' and not public.is_admin() then
       new.data=new.data-'mn'||case when old.data ? 'mn' then jsonb_build_object('mn',old.data->'mn') else '{}'::jsonb end;
-      new.deleted=old.deleted;
+      -- נציגה יכולה לבטל רק התקשרות שהיא עצמה יצרה ברגעים האחרונים (ביטול שכפול)
+      if not (old.created_by=auth.uid() and old.rev<=2 and old.updated_at>clock_timestamp()-interval '2 minutes') then new.deleted=old.deleted; end if;
     end if;
   end if;
   return new;

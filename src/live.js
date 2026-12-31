@@ -3,8 +3,8 @@ import readXlsx from 'read-excel-file/universal-single-thread';
 import writeXlsx from 'write-excel-file/browser';
 const cfg=window.M360||{};
 export const sb=cfg.url&&cfg.key?createClient(cfg.url,cfg.key):null;
-export const T={co:'companies',cons:'contacts',camps:'campaigns',acts:'activities',msgs:'messages'};
-const base={co:new Map(),cons:new Map(),camps:new Map(),acts:new Map(),msgs:new Map()},gone=[],J=JSON.stringify;
+export const T={co:'companies',cons:'contacts',camps:'campaigns',acts:'activities',msgs:'messages',rms:'reminders'};
+const base={co:new Map(),cons:new Map(),camps:new Map(),acts:new Map(),msgs:new Map(),rms:new Map()},gone=[],J=JSON.stringify;
 let H,last='1970-01-01T00:00:00Z',busy=0,again=0,state='ok',timer=0,ready=0;
 let lastId=0;
 export const nid=()=>{lastId=Math.max(lastId+1,Date.now()*1000+Math.floor(Math.random()*1000));return lastId};
@@ -33,7 +33,7 @@ let camps=0,full=0;export async function pull(first,all){let n=0;const pre=all?O
 const poll=async()=>{let n=await pull();if(H.rep()&&(camps||++full>=25)){full=0;n+=await pull(false,true)}return n};
 const snap=()=>{const o={};for(const t in T)o[t]=new Map(H.S()[t].map(r=>[r.id,J(r)]));return o};
 let U=null;export const mark=()=>{const b=snap();U=null;queueMicrotask(()=>{U={b,a:snap()}})};
-export const undo=()=>{if(!U)return;let skip=0;const S=H.S(),nc=s=>s.replace(/"code":"[^"]*"/,'');for(const t in T)for(const[id,a]of U.a[t]){const b=U.b[t].get(id),r=by(S[t],id);if(b==a||!r)continue;if(J(r)!=a&&!(b==null&&nc(J(r))==nc(a))){skip++;continue}if(b==null){drop(S[t],id);gone.push({t,id})}else put(r,JSON.parse(b))}
+export const undo=()=>{if(!U)return;let skip=0;const S=H.S(),srt=v=>Array.isArray(v)?v.map(srt):v&&typeof v=='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,srt(v[k])])):v,key=(s,nw)=>{const o=srt(JSON.parse(s));if(nw)delete o.code;return J(o)};for(const t in T)for(const[id,a]of U.a[t]){const b=U.b[t].get(id),r=by(S[t],id);if(b==a||!r)continue;if(key(J(r),b==null)!=key(a,b==null)){skip++;continue}if(b==null){drop(S[t],id);gone.push({t,id})}else put(r,JSON.parse(b))}
 U=null;H.toast(skip?`הפעולה בוטלה, חוץ מ-${skip} רשומות שכבר השתנו מאז`:'הפעולה בוטלה')};
 const calm=()=>{const a=document.activeElement;return!(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))&&!document.getElementById('dlg').open&&!document.getElementById('cbl')};
 let owe=0;
