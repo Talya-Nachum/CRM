@@ -31,6 +31,7 @@ Deno.serve(async (req: Request) => {
       const q = await fetch(URL_ + '/rest/v1/profiles?select=id,email,role&code=eq.' + encodeURIComponent(String(b.code || '')), { headers: h }), p = q.ok ? (await q.json())[0] : null;
       if (!p || p.role !== 'rep') return out({ err: 'auth' }, 403);
       const pw = pass(), u = await adm('/auth/v1/admin/users/' + p.id, 'PUT', { password: pw });
+      if (u.ok) await adm('/rest/v1/trusted_devices?uid=eq.' + p.id, 'DELETE');   // סיסמה חדשה מבטלת גם את המחשבים המוכרים
       return out(u.ok ? { email: p.email, pw, ok: true } : { err: 'server' });
     }
     return out({ err: 'action' }, 400);
