@@ -6,7 +6,8 @@ const SITE = process.env.SITE, PORT = +process.env.PORT || 5599;
 let down = false;
 // הפונקציה האמיתית רצה כאן מול סימלס מדומה, בלי קרדיטים
 const SEAM = { search: 0, single: 0, poll: 0, token: '' }, real = globalThis.fetch, js = o => new Response(JSON.stringify(o));
-let FN = new Promise(ok => { globalThis.Deno = { env: { get: k => ({ SUPABASE_URL: 'http://127.0.0.1:' + PORT, SUPABASE_SERVICE_ROLE_KEY: 'svc', POLL_MS: '30' })[k] }, serve: ok }; });
+const FNS = {}; let cur = '';
+globalThis.Deno = { env: { get: k => ({ SUPABASE_URL: 'http://127.0.0.1:' + PORT, SUPABASE_SERVICE_ROLE_KEY: 'svc', POLL_MS: '30' })[k] }, serve: f => { FNS[cur] = f; } };
 globalThis.fetch = async (url, o) => {
   if (!String(url).startsWith('https://api.seamless.ai/')) return real(url, o);
   SEAM.token = o.headers.Token;
@@ -45,14 +46,22 @@ http.createServer(async (q, s) => {
   }
   if (u.pathname === '/auth/v1/logout') return J(204);
   if (u.pathname === '/_seam') return J(200, SEAM);
-  if (u.pathname === '/functions/v1/seamless') { const f = await FN; const r = await f(new Request('http://x/', { method: q.method, headers: q.headers, ...(q.method === 'POST' ? { body: b } : {}) })); s.writeHead(r.status, Object.fromEntries(r.headers)); return s.end(await r.text()); }
+  if (u.pathname.startsWith('/auth/v1/admin/users')) {
+    if (q.headers.authorization !== 'Bearer svc') return J(401, {});
+    if (q.method === 'GET') return J(200, { users: [] });
+    const d = JSON.parse(b);
+    if (q.method === 'PUT') { await pool.query('update auth.users set pw=$1 where id=$2', [d.password, u.pathname.split('/').pop()]); return J(200, {}); }
+    if ((await pool.query('select 1 from auth.users where email=$1', [d.email])).rows.length) return J(422, { error_code: 'email_exists' });
+    try { return J(200, { id: (await pool.query('insert into auth.users(email,pw) values($1,$2) returning id', [d.email, d.password])).rows[0].id }); } catch (e) { return J(500, { error_code: 'unexpected_failure', msg: e.message }); }
+  }
+  if (u.pathname.startsWith('/functions/v1/')) { const f = FNS[u.pathname.slice(14)]; const r = await f(new Request('http://x/', { method: q.method, headers: q.headers, ...(q.method === 'POST' ? { body: b } : {}) })); s.writeHead(r.status, Object.fromEntries(r.headers)); return s.end(await r.text()); }
   if (/rpc\/(set_)?seamless_key$/.test(u.pathname)) { const st = /set_/.test(u.pathname), c = await pool.connect(); try { await c.query('begin'); await c.query('set local role ' + (q.headers.authorization === 'Bearer svc' ? 'service_role' : 'authenticated')); await c.query("select set_config('request.uid',$1,true),set_config('request.jwt',$2,true)", [me().sub || '', JSON.stringify(me())]); const r = st ? await c.query('select public.set_seamless_key($1) x', [JSON.parse(b).k]) : await c.query('select public.seamless_key() x'); await c.query('commit'); return st ? J(204) : J(200, r.rows[0].x); } catch (e) { await c.query('rollback'); return J(403, { message: e.message }); } finally { c.release(); } }
   if (u.pathname === '/rest/v1/rpc/is_admin') { const c = await pool.connect(); try { await c.query('begin'); await c.query('set local role authenticated'); await c.query("select set_config('request.uid',$1,true),set_config('request.jwt',$2,true)", [me().sub || '', JSON.stringify(me())]); const r = await c.query('select public.is_admin() x'); return J(200, r.rows[0].x); } catch (e) { return J(401, {}); } finally { await c.query('rollback'); c.release(); } }
   if (u.pathname.startsWith('/rest/v1/')) {
     const t = u.pathname.slice(9), P = [], W = [];
     if (!/^[a-z_]+$/.test(t)) return J(404, {});
     let uid = '', role = 'anon', jwt = '';
-    try { jwt = Buffer.from(q.headers.authorization.split(' ')[1].split('.')[1], 'base64url').toString(); uid = JSON.parse(jwt).sub; role = 'authenticated'; } catch { }
+    try { jwt = Buffer.from(q.headers.authorization.split(' ')[1].split('.')[1], 'base64url').toString(); uid = JSON.parse(jwt).sub; role = 'authenticated'; } catch { jwt = ''; }
     for (const [k, v] of u.searchParams) {
       if (['select', 'order', 'limit', 'columns'].includes(k)) continue;
       const i = v.indexOf('.'), o = v.slice(0, i), x = v.slice(i + 1);
@@ -64,15 +73,16 @@ http.createServer(async (q, s) => {
     const c = await pool.connect();
     try {
       await c.query('begin');
-      await c.query('set local role ' + role);
+      await c.query('set local role ' + (q.headers.authorization === 'Bearer svc' ? 'service_role' : role));
       await c.query("select set_config('request.uid',$1,true)", [uid]);
       await c.query("select set_config('request.jwt',$1,true)", [jwt]);
       let r;
       if (q.method === 'GET') r = await c.query(`select ${sel} from public.${t}${w}${ord ? ' order by ' + ord.split('.')[0] : ''}${lim ? ' limit ' + (+lim) : ''}`, P);
       else {
-        const d = JSON.parse(b), A = Array.isArray(d) ? d : [d], K = Object.keys(A[0]);
+        const d = JSON.parse(b || '{}'), A = Array.isArray(d) ? d : [d], K = Object.keys(A[0]);
         const v = (a, k) => { P.push(k === 'data' ? JSON.stringify(a[k]) : a[k]); return '$' + P.length; };
         if (q.method === 'POST') r = await c.query(`insert into public.${t}(${K}) values ${A.map(a => '(' + K.map(k => v(a, k)).join(',') + ')')} returning ${sel}`, P);
+        else if (q.method === 'DELETE') r = await c.query(`delete from public.${t}${w}`, P);
         else r = await c.query(`update public.${t} set ${K.map(k => k + '=' + v(d, k))}${w} returning ${sel}`, P);
       }
       await c.query('commit');
@@ -88,4 +98,4 @@ http.createServer(async (q, s) => {
   if (f === '/config.js') { s.writeHead(200, { 'content-type': 'text/javascript' }); return s.end("window.M360={url:location.origin,key:'k'}"); }
   try { const d = fs.readFileSync(SITE + f); s.writeHead(200, { 'content-type': f.endsWith('js') ? 'text/javascript' : 'text/html; charset=utf-8' }); s.end(d); } catch { J(404, {}); }
 }).listen(PORT, () => console.log('up'));
-if (process.env.FNJS) import(process.env.FNJS);
+if (process.env.FNJS) (async () => { for (const n of ['seamless', 'users']) { cur = n; await import(process.env.FNJS + '/' + n + '.mjs'); } })();
