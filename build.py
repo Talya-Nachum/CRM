@@ -64,7 +64,7 @@ cut("send:v=>{","\n","\n")
 # --- אקסל
 r("return SMP.map(x=>{const k=x[3]+x[4],","return S.up.rows.map(x=>{const k=x[3]+'|'+x[4]+(x[4]?'':x[7]),")
 r("(n.name==x[4]||n.mob&&n.mob==x[7]))};","(x[4]&&n.name==x[4]||n.mob&&n.mob==x[7]))};");i=s.index("const ncd=()=>");s=s[:i]+"const ncd=()=>'';"+s[s.index("\n",i):]
-r("S.co.push(c)}","const e=x[10];Object.assign(c,{emp:e.emp,pc:e.pc,region:e.region,en:e.en,site:e.site});S.co.push(c)}else{const e=x[10];for(const[k,v]of[['branch',x[1]],['city',x[2]],['emp',e.emp],['pc',e.pc],['region',e.region],['en',e.en],['site',e.site]])if(!c[k]&&v)c[k]=v}")
+r("S.co.push(c)}","const e=x[10];Object.assign(c,{emp:e.emp,pc:e.pc,region:e.region,en:e.en,site:e.site,addr:e.addr,tel:e.ctel});S.co.push(c)}else{const e=x[10];for(const[k,v]of[['branch',x[1]],['city',x[2]],['emp',e.emp],['pc',e.pc],['region',e.region],['en',e.en],['site',e.site],['addr',e.addr],['tel',e.ctel]])if(!c[k]&&v)c[k]=v}")
 r("co:c.id,name:x[4],role","co:c.id,name:x[4]||'ללא שם',role")
 r("mob:x[7],work:'',mail:''","mob:x[7],work:x[10].work,mail:x[10].mail,pain:'',ask:''")
 r("n.pain=x[8];n.ask=x[9]","for(const[k,v]of[['role',x[5]],['mob',x[7]],['work',x[10].work],['mail',x[10].mail]])if(!n[k]&&v)n[k]=v")
