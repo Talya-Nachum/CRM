@@ -4,6 +4,18 @@ types.setTypeParser(20, Number);
 const pool = new Pool({ host: '127.0.0.1', port: 5544, user: 'postgres', database: process.env.DB, max: 10 });
 const SITE = process.env.SITE, PORT = +process.env.PORT || 5599;
 let down = false;
+// הפונקציה האמיתית רצה כאן מול סימלס מדומה, בלי קרדיטים
+const SEAM = { search: 0, single: 0, poll: 0, token: '' }, real = globalThis.fetch, js = o => new Response(JSON.stringify(o));
+let FN = new Promise(ok => { globalThis.Deno = { env: { get: k => ({ SUPABASE_URL: 'http://127.0.0.1:' + PORT, SEAMLESS_API_KEY: 'testkey', POLL_MS: '30' })[k] }, serve: ok }; });
+globalThis.fetch = async (url, o) => {
+  if (!String(url).startsWith('https://api.seamless.ai/')) return real(url, o);
+  SEAM.token = o.headers.Token;
+  if (/search\/contacts/.test(url)) { SEAM.search++; const d = JSON.parse(o.body), k = d.nextToken ? 10 : 0; SEAM.last = d; if (d.companyName[0] === 'Broke') return new Response('{}', { status: 402 }); return js({ success: true, supplementalData: { isMore: !k, total: 12, nextToken: k ? null : 'NX' }, data: Array.from({ length: k ? 2 : 10 }, (_, i) => ({ searchResultId: 'r' + (k + i), fullName: 'Test Person ' + (k + i), jobTitle: 'CIO', companyName: d.companyName[0], domain: 'test.local', companyCity: 'Haifa', country: 'Israel', companySize: '1,200', companyFoundedOn: '1990', liUrl: i ? 'https://www.linkedin.com/in/x' : 'javascript:alert(1)' })) }); }
+  if (/research\/single/.test(url)) { SEAM.single++; return js({ requestId: 'q-' + JSON.parse(o.body).searchResultId }); }
+  SEAM.poll++; const id = decodeURIComponent(String(url).split('requestIds=')[1]);
+  if (id === 'q-r1') return js({ data: [{ status: 'not found' }] });
+  return js({ data: [SEAM.poll % 2 ? { status: 'researching' } : { status: 'done', contact: { email: 'a@test.local', contactPhone1: '+97235550100', contactPhone1DataType: 'direct', contactPhone2: '+972505550123', contactPhone2DataType: 'mobile' } }] });
+};
 const F = {};
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 http.createServer(async (q, s) => {
@@ -31,9 +43,12 @@ http.createServer(async (q, s) => {
     return J(200, { access_token: t, token_type: 'bearer', expires_in: 3600, expires_at: e, refresh_token: 'r', user: { id: r.id, email: r.email, aud: 'authenticated', app_metadata: {}, user_metadata: {}, factors: F[r.id] || [] } });
   }
   if (u.pathname === '/auth/v1/logout') return J(204);
+  if (u.pathname === '/_seam') return J(200, SEAM);
+  if (u.pathname === '/functions/v1/seamless') { const f = await FN; const r = await f(new Request('http://x/', { method: q.method, headers: q.headers, ...(q.method === 'POST' ? { body: b } : {}) })); s.writeHead(r.status, Object.fromEntries(r.headers)); return s.end(await r.text()); }
+  if (u.pathname === '/rest/v1/rpc/is_admin') { const c = await pool.connect(); try { await c.query('begin'); await c.query('set local role authenticated'); await c.query("select set_config('request.uid',$1,true),set_config('request.jwt',$2,true)", [me().sub || '', JSON.stringify(me())]); const r = await c.query('select public.is_admin() x'); return J(200, r.rows[0].x); } catch (e) { return J(401, {}); } finally { await c.query('rollback'); c.release(); } }
   if (u.pathname.startsWith('/rest/v1/')) {
     const t = u.pathname.slice(9), P = [], W = [];
-    if (!/^[a-z]+$/.test(t)) return J(404, {});
+    if (!/^[a-z_]+$/.test(t)) return J(404, {});
     let uid = '', role = 'anon', jwt = '';
     try { jwt = Buffer.from(q.headers.authorization.split(' ')[1].split('.')[1], 'base64url').toString(); uid = JSON.parse(jwt).sub; role = 'authenticated'; } catch { }
     for (const [k, v] of u.searchParams) {
@@ -71,3 +86,4 @@ http.createServer(async (q, s) => {
   if (f === '/config.js') { s.writeHead(200, { 'content-type': 'text/javascript' }); return s.end("window.M360={url:location.origin,key:'k'}"); }
   try { const d = fs.readFileSync(SITE + f); s.writeHead(200, { 'content-type': f.endsWith('js') ? 'text/javascript' : 'text/html; charset=utf-8' }); s.end(d); } catch { J(404, {}); }
 }).listen(PORT, () => console.log('up'));
+if (process.env.FNJS) import(process.env.FNJS);
