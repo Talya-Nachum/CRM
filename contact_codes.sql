@@ -10,7 +10,13 @@ begin
     if c='' or (not coalesce(public.is_admin(),false)) then c:=o; end if;
   elsif not coalesce(public.is_admin(),false) then c:='';
   end if;
-  if c='' then c:='M'||lpad(nextval('public.contact_code_seq')::text,6,'0'); end if;
+  if c='' then
+    -- מדלגים על קוד זמני שכבר הגיע בקובץ אקסל
+    loop
+      c:='M'||lpad(nextval('public.contact_code_seq')::text,6,'0');
+      exit when not exists(select 1 from public.contacts x where x.data->>'code'=c and not x.deleted);
+    end loop;
+  end if;
   if c<>o then
     perform pg_advisory_xact_lock(360001);
     if exists(select 1 from public.contacts x where x.data->>'code'=c and not x.deleted and x.id<>new.id) then
